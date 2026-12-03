@@ -60,7 +60,7 @@
     "simple-git": "^4.0.2",
     "stripe": "^14.0.0",
     "webdriverio": "^10.2.0",
-    "ws": "^8.19.0",
+    "ws": "^8.23.1",
     "yaml": "^2.8.2"
   },
   "devDependencies": {
