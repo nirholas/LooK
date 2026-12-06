@@ -25,7 +25,8 @@ import {
   apiRateLimit, 
   strictRateLimit,
   ssrfProtection,
-  validateEnvironment 
+  validateEnvironment,
+  newLiveSessionId
 } from './security.js';
 import { 
   getAllTemplates, 
@@ -741,7 +742,7 @@ export async function startServer(options = {}) {
       }
 
       // Generate session ID
-      const sessionId = `live-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+      const sessionId = newLiveSessionId();
       
       // Auto-detect if we can run headed browser (need display server)
       const hasDisplay = process.platform !== 'linux' || !!(process.env.DISPLAY || process.env.WAYLAND_DISPLAY);

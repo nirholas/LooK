@@ -4,6 +4,7 @@
  * Provides HTTP security headers, CORS configuration, and rate limiting.
  */
 
+import { randomUUID } from 'node:crypto';
 import { createLogger } from './logger.js';
 
 const log = createLogger('security');
@@ -321,7 +322,17 @@ export function validateEnvironment() {
   };
 }
 
+/**
+ * Id for a live recording session. It is the only thing that addresses the
+ * session's pause, resume and stop endpoints, so it comes from the CSPRNG
+ * (122 random bits) rather than Math.random, whose output can be predicted.
+ */
+export function newLiveSessionId() {
+  return `live-${randomUUID()}`;
+}
+
 export default {
+  newLiveSessionId,
   securityHeaders,
   cors,
   rateLimit,
