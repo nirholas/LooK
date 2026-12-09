@@ -4,7 +4,7 @@
  */
 
 import { Router } from 'express';
-import { User, Session, PlanLimits } from '../db/index.js';
+import { User, Session, PlanLimits, ApiKey } from '../db/index.js';
 import {
   hashPassword,
   verifyPassword,
@@ -12,6 +12,7 @@ import {
   generateSessionToken,
   hashToken,
   authMiddleware,
+  generateApiKey,
   rateLimit
 } from './middleware.js';
 
@@ -353,8 +354,8 @@ router.post('/api-keys', authMiddleware(), (req, res) => {
     }
     
     // Generate key
-    const { key, prefix, hash } = require('./middleware.js').generateApiKey();
-    const apiKey = require('../db/index.js').ApiKey.create(req.user.id, name, hash, prefix);
+    const { key, prefix, hash } = generateApiKey();
+    const apiKey = ApiKey.create(req.user.id, name, hash, prefix);
     
     // Return the key only once - it cannot be retrieved later
     res.status(201).json({
@@ -378,7 +379,7 @@ router.post('/api-keys', authMiddleware(), (req, res) => {
  * GET /auth/api-keys - List API keys
  */
 router.get('/api-keys', authMiddleware(), (req, res) => {
-  const keys = require('../db/index.js').ApiKey.findByUser(req.user.id);
+  const keys = ApiKey.findByUser(req.user.id);
   
   res.json({
     keys: keys.map(k => ({
@@ -397,7 +398,6 @@ router.get('/api-keys', authMiddleware(), (req, res) => {
  */
 router.delete('/api-keys/:id', authMiddleware(), (req, res) => {
   try {
-    const { ApiKey } = require('../db/index.js');
     const key = ApiKey.findById(req.params.id);
     
     if (!key || key.user_id !== req.user.id) {
