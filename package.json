@@ -20,8 +20,8 @@
     "docs:build": "mkdocs build",
     "docs:deploy": "mkdocs gh-deploy",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src/ bin/ --ext .js,.ts",
-    "lint:fix": "eslint src/ bin/ --ext .js,.ts --fix",
+    "lint": "eslint src/ bin/",
+    "lint:fix": "eslint src/ bin/ --fix",
     "format": "prettier --write \"src/**/*.{js,ts}\" \"bin/**/*.js\"",
     "format:check": "prettier --check \"src/**/*.{js,ts}\" \"bin/**/*.js\"",
     "prepublishOnly": "npm test && npm run build:ui",
@@ -69,6 +69,7 @@
     "@vitest/coverage-v8": "^4.1.10",
     "@vitest/ui": "^4.1.10",
     "eslint": "^9.39.2",
+    "globals": "^16.5.0",
     "prettier": "^3.8.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.10"

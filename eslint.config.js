@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import globals from 'globals';
 
 export default [
   js.configs.recommended,
@@ -6,18 +7,8 @@ export default [
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',
-      globals: {
-        console: 'readonly',
-        process: 'readonly',
-        Buffer: 'readonly',
-        __dirname: 'readonly',
-        __filename: 'readonly',
-        URL: 'readonly',
-        setTimeout: 'readonly',
-        clearTimeout: 'readonly',
-        setInterval: 'readonly',
-        clearInterval: 'readonly',
-      }
+      // Node runtime globals (process, Buffer, fetch, performance, timers, URL, ...).
+      globals: { ...globals.node },
     },
     rules: {
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
@@ -28,6 +19,15 @@ export default [
       'curly': ['error', 'multi-line'],
       'no-throw-literal': 'error',
     }
+  },
+  {
+    // The recorders, detectors and demo engines run Playwright page.evaluate()
+    // callbacks, whose bodies execute in the browser (document, window, history,
+    // MutationObserver, ...). Those globals are real in the code that lives here.
+    files: ['src/**/*.js', 'bin/**/*.js'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
   },
   {
     ignores: [
