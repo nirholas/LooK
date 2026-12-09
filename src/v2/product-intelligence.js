@@ -433,7 +433,9 @@ Create 3 headlines, 3 hooks for demos, and 3 CTAs.`
       personas: audienceData.personas || [],
       useCases: audienceData.useCases || []
     };
-  } catch {}
+  } catch {
+    // the model reply was not valid JSON; keep the DNA without audience enrichment
+  }
   
   try {
     const messagingData = JSON.parse(results[1].choices[0].message.content);
@@ -443,7 +445,9 @@ Create 3 headlines, 3 hooks for demos, and 3 CTAs.`
       ctas: messagingData.ctas || [],
       socialProof: messagingData.socialProof || ''
     };
-  } catch {}
+  } catch {
+    // the model reply was not valid JSON; keep the DNA without messaging enrichment
+  }
   
   return enriched;
 }

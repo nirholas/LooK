@@ -111,7 +111,9 @@ export async function generateProDemo(url, options = {}) {
     for (const dir of tempFiles) {
       try {
         await rm(dir, { recursive: true, force: true });
-      } catch {}
+      } catch {
+        // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+      }
     }
   }
 }

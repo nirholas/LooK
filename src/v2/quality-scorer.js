@@ -315,11 +315,12 @@ export class QualityScorer {
     const narration = composition?.narration;
     
     switch (itemId) {
-      case 'hook':
+      case 'hook': {
         // Check if first phase is hook/intro and has content
         const firstPhase = phases[0];
         return firstPhase?.name?.match(/hook|intro/i) && 
                (firstPhase?.content?.text || narration?.phases?.[0]?.narration);
+      }
       
       case 'problem':
         // Check for problem phase or problem in narration
@@ -337,11 +338,12 @@ export class QualityScorer {
         return phases.some(p => p.name?.match(/proof|results|success/i)) ||
                narration?.fullScript?.toLowerCase().match(/customer|user|trusted|thousand/i);
       
-      case 'cta':
+      case 'cta': {
         // Check for call to action
         const lastPhase = phases[phases.length - 1];
         return lastPhase?.name?.match(/cta|invite/i) ||
                narration?.fullScript?.toLowerCase().match(/try|sign up|get started|visit/i);
+      }
       
       default:
         return false;
@@ -355,10 +357,11 @@ export class QualityScorer {
     const timeline = composition?.timeline || [];
     
     switch (itemId) {
-      case 'variety':
+      case 'variety': {
         // Check for variety of action types
         const actionTypes = new Set(timeline.map(a => a.type));
         return actionTypes.size >= 4;
+      }
       
       case 'highlights':
         // Check for highlight/focus actions
@@ -368,15 +371,17 @@ export class QualityScorer {
         // Check for transition actions between phases
         return timeline.some(a => a.type === 'transition');
       
-      case 'zoom':
+      case 'zoom': {
         // Check for zoom usage
         const zoomActions = timeline.filter(a => a.type === 'zoom');
         return zoomActions.length >= 1 && zoomActions.length <= 5;
+      }
       
-      case 'cursor':
+      case 'cursor': {
         // Check for moveTo actions (natural cursor movement)
         const moveActions = timeline.filter(a => a.type === 'moveTo');
         return moveActions.length >= 3;
+      }
       
       default:
         return false;
@@ -392,15 +397,17 @@ export class QualityScorer {
     const timeline = composition?.timeline || [];
     
     switch (itemId) {
-      case 'not_rushed':
+      case 'not_rushed': {
         // Average phase duration should be at least 3 seconds
         const avgPhaseDuration = duration / phases.length;
         return avgPhaseDuration >= 3000;
+      }
       
-      case 'not_slow':
+      case 'not_slow': {
         // Should have at least some action every 5 seconds
         const actionsPerSecond = timeline.length / (duration / 1000);
         return actionsPerSecond >= 0.2;
+      }
       
       case 'pauses':
         // Should have some wait actions
@@ -426,21 +433,24 @@ export class QualityScorer {
     const duration = composition?.duration || 30000;
     
     switch (itemId) {
-      case 'natural':
+      case 'natural': {
         // Check for natural language (no robotic phrases)
         const roboticPhrases = ['as you can see', 'click here', 'now I will', 'let me show'];
         return !roboticPhrases.some(p => script.toLowerCase().includes(p));
+      }
       
-      case 'informative':
+      case 'informative': {
         // Check word count is sufficient
         const wordCount = script.split(/\s+/).length;
         const minWords = (duration / 1000) * 2; // At least 2 words per second
         return wordCount >= minWords;
+      }
       
-      case 'persuasive':
+      case 'persuasive': {
         // Check for persuasive elements
         const persuasivePatterns = /save|fast|easy|simple|powerful|free|try|get started/i;
         return persuasivePatterns.test(script);
+      }
       
       case 'synced':
         // Check that narration phases exist for each composition phase
@@ -459,29 +469,33 @@ export class QualityScorer {
     const duration = composition?.duration || 0;
     
     switch (itemId) {
-      case 'no_dead_time':
+      case 'no_dead_time': {
         // Calculate gaps between actions
         let totalDeadTime = 0;
         for (let i = 0; i < timeline.length - 1; i++) {
           const gap = timeline[i + 1].time - (timeline[i].time + timeline[i].duration);
           if (gap > 2000) totalDeadTime += gap;
         }
-        return totalDeadTime < duration * 0.1; // Less than 10% dead time
+        // Less than 10% dead time
+        return totalDeadTime < duration * 0.1;
+      }
       
-      case 'proper_focus':
+      case 'proper_focus': {
         // Check that demo phase has actions
         const demoPhase = composition?.phases?.find(p => p.name?.match(/demo|feature/i));
         return demoPhase?.actions?.length >= 2;
+      }
       
       case 'responsive':
         // Check for click/hover actions (assumes elements will respond)
         return timeline.some(a => a.type === 'click' || a.type === 'hover');
       
-      case 'completion':
+      case 'completion': {
         // Check that timeline duration roughly matches composition duration
         const lastAction = timeline[timeline.length - 1];
         const timelineEnd = lastAction ? lastAction.time + lastAction.duration : 0;
         return timelineEnd >= duration * 0.8;
+      }
       
       default:
         return false;

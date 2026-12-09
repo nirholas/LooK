@@ -567,7 +567,7 @@ export class LiveRecorder extends EventEmitter {
     if (!this.page) return;
     
     switch (action.type) {
-      case 'click':
+      case 'click': {
         const el = await this.page.$(action.selector);
         if (el) {
           const box = await el.boundingBox();
@@ -578,13 +578,14 @@ export class LiveRecorder extends EventEmitter {
         }
         await this.sleep(action.wait || 1000);
         break;
+      }
         
       case 'scroll':
         await this.scroll(action.amount || 500);
         await this.sleep(action.wait || 1000);
         break;
         
-      case 'hover':
+      case 'hover': {
         const hoverEl = await this.page.$(action.selector);
         if (hoverEl) {
           const box = await hoverEl.boundingBox();
@@ -594,6 +595,7 @@ export class LiveRecorder extends EventEmitter {
         }
         await this.sleep(action.wait || 1000);
         break;
+      }
         
       case 'type':
         await this.type(action.text || '');

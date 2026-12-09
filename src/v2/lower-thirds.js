@@ -234,7 +234,7 @@ export class LowerThirdRenderer {
 
     // Calculate position
     let x = this.margin.x;
-    let y = this.height - this.margin.y - contentHeight;
+    const y = this.height - this.margin.y - contentHeight;
 
     if (this.position === 'bottom-right') {
       x = this.width - this.margin.x - totalWidth;
@@ -247,10 +247,11 @@ export class LowerThirdRenderer {
     let clipPath = '';
 
     switch (style) {
-      case LowerThirdStyle.SLIDE_LEFT:
+      case LowerThirdStyle.SLIDE_LEFT: {
         const slideX = (1 - progress) * totalWidth;
         transform = `transform="translate(${-slideX}, 0)"`;
         break;
+      }
       case LowerThirdStyle.SLIDE_RIGHT:
         transform = `transform="translate(${(1 - progress) * totalWidth}, 0)"`;
         break;
@@ -364,7 +365,9 @@ export class LowerThirdRenderer {
       { timeout: 300000 }
     );
 
-    try { await execAsync(`rm "${lowerThirdVideoPath}"`); } catch {}
+    try { await execAsync(`rm "${lowerThirdVideoPath}"`); } catch {
+      // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+    }
 
     return outputPath;
   }
@@ -407,7 +410,9 @@ export async function addLowerThirds(inputVideo, outputPath, lowerThirds, option
   await renderer.generateFrames(tempDir, duration);
   await renderer.applyToVideo(inputVideo, tempDir, outputPath);
 
-  try { await execAsync(`rm -rf "${tempDir}"`); } catch {}
+  try { await execAsync(`rm -rf "${tempDir}"`); } catch {
+    // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+  }
 
   return outputPath;
 }

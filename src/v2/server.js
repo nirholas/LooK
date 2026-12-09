@@ -721,7 +721,8 @@ export async function startServer(options = {}) {
    * - Stop early or let it run for the full duration
    */
   app.post('/api/live/start', async (req, res) => {
-    let { projectId, url, options = {} } = req.body;
+    const { options = {} } = req.body;
+    let { projectId, url } = req.body;
 
     // Smart detection: if projectId looks like a URL, treat it as url
     if (projectId && !url && /^https?:\/\//i.test(projectId)) {
@@ -1453,7 +1454,7 @@ export async function startServer(options = {}) {
             break;
           
           // Live recording subscription
-          case 'subscribe-live':
+          case 'subscribe-live': {
             // Subscribe to live recording frame stream
             ws.liveSessionId = payload.sessionId;
             const session = liveSessions.get(payload.sessionId);
@@ -1467,6 +1468,7 @@ export async function startServer(options = {}) {
               sendToClient(ws, 'error', { message: 'Session not found' });
             }
             break;
+          }
             
           case 'unsubscribe-live':
             // Unsubscribe from live recording

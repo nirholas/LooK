@@ -268,7 +268,7 @@ function extractJSON(text) {
   }
   
   // Find JSON object or array
-  const jsonMatch = text.match(/[\[{][\s\S]*[\]}]/);
+  const jsonMatch = text.match(/[[{][\s\S]*[\]}]/);
   return jsonMatch ? jsonMatch[0] : text;
 }
 

@@ -195,7 +195,9 @@ export class SPADetector {
         result.name = 'react';
         try {
           result.version = window.React?.version || null;
-        } catch {}
+        } catch {
+          // the framework version getter may throw; the detected name is kept
+        }
       }
       
       // Next.js
@@ -204,7 +206,9 @@ export class SPADetector {
         try {
           result.meta.buildId = window.__NEXT_DATA__.buildId;
           result.meta.page = window.__NEXT_DATA__.page;
-        } catch {}
+        } catch {
+          // the Next.js data object may be partial; keep the detected name
+        }
       }
       
       // Vue
@@ -212,7 +216,9 @@ export class SPADetector {
         result.name = 'vue';
         try {
           result.version = window.Vue?.version || null;
-        } catch {}
+        } catch {
+          // the framework version getter may throw; the detected name is kept
+        }
       }
       
       // Nuxt
@@ -220,7 +226,9 @@ export class SPADetector {
         result.name = 'nuxt';
         try {
           result.meta.serverRendered = window.__NUXT__.serverRendered;
-        } catch {}
+        } catch {
+          // the Nuxt state object may be partial; keep the detected name
+        }
       }
       
       // Angular
@@ -637,7 +645,9 @@ export class SPADetector {
           this.page.waitForTimeout(500),
           this.waitForStateChange(2000)
         ]);
-      } catch {}
+      } catch {
+        // no settled state within the window; the navigation is still treated as done
+      }
     }
     
     // Verify state changed

@@ -197,7 +197,7 @@ export class WatermarkGenerator {
 
     const imageBuffer = await readFile(this.imagePath);
     
-    let image = sharp(imageBuffer);
+    const image = sharp(imageBuffer);
     const metadata = await image.metadata();
     
     // Resize to desired width, maintaining aspect ratio

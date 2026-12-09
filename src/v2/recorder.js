@@ -633,7 +633,7 @@ const __legacyPageInfo = () => ({
  */
 async function executeAction(page, action, cursorTracker) {
   switch (action.type) {
-    case 'click':
+    case 'click': {
       const clickEl = await page.$(action.selector);
       if (clickEl) {
         const box = await clickEl.boundingBox();
@@ -649,12 +649,13 @@ async function executeAction(page, action, cursorTracker) {
       }
       await sleep(action.wait || 1000);
       break;
+    }
 
     case 'scroll':
       await smoothScrollTo(page, action.y, action.wait || 800);
       break;
 
-    case 'hover':
+    case 'hover': {
       const hoverEl = await page.$(action.selector);
       if (hoverEl) {
         const box = await hoverEl.boundingBox();
@@ -669,14 +670,16 @@ async function executeAction(page, action, cursorTracker) {
       }
       await sleep(action.wait || 500);
       break;
+    }
 
-    case 'type':
+    case 'type': {
       const typeEl = await page.$(action.selector);
       if (typeEl) {
         await typeEl.type(action.text, { delay: 50 });
       }
       await sleep(action.wait || 500);
       break;
+    }
 
     case 'wait':
       await sleep(action.duration || 1000);

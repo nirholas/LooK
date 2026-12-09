@@ -691,15 +691,17 @@ export class DemoOrchestrator {
         await this.transitionManager.dramaticPause(duration);
         break;
         
-      case 'scroll':
+      case 'scroll': {
         const scrollAmount = action.params?.distance || 500;
         await this.transitionManager.scrollBy(scrollAmount, duration);
         break;
+      }
         
-      case 'scroll-to':
+      case 'scroll-to': {
         const targetY = action.y || action.params?.y || 0;
         await this.transitionManager.smoothScrollTo(targetY, duration);
         break;
+      }
         
       case 'hover':
         if (action.x && action.y) {

@@ -235,7 +235,7 @@ export async function scriptedDemo(driver, tracker, actions, options = {}) {
     const timestamp = Date.now();
 
     switch (action.type) {
-      case 'tap':
+      case 'tap': {
         const tapX = action.x ?? (action.xPercent ? width * action.xPercent : width / 2);
         const tapY = action.y ?? (action.yPercent ? height * action.yPercent : height / 2);
         tracker.recordTap(tapX, tapY, timestamp);
@@ -246,8 +246,9 @@ export async function scriptedDemo(driver, tracker, actions, options = {}) {
           .up()
           .perform();
         break;
+      }
 
-      case 'swipe':
+      case 'swipe': {
         const swipeStartX = action.startX ?? width / 2;
         const swipeStartY = action.startY ?? height * 0.7;
         const swipeEndX = action.endX ?? width / 2;
@@ -263,8 +264,9 @@ export async function scriptedDemo(driver, tracker, actions, options = {}) {
           .up()
           .perform();
         break;
+      }
 
-      case 'longPress':
+      case 'longPress': {
         const lpX = action.x ?? width / 2;
         const lpY = action.y ?? height / 2;
         const lpDuration = action.duration ?? 1000;
@@ -279,15 +281,17 @@ export async function scriptedDemo(driver, tracker, actions, options = {}) {
           .up()
           .perform();
         break;
+      }
 
       case 'wait':
         await sleep((action.duration ?? 1000) * pauseMultiplier);
         break;
 
-      case 'scroll':
+      case 'scroll': {
         const direction = action.direction ?? 'down';
         await performScroll(driver, tracker, width, height, action.duration ?? 500, direction);
         break;
+      }
     }
 
     // Pause after each action

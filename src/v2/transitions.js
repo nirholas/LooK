@@ -278,11 +278,12 @@ export function generateWipeTransition(options = {}) {
         clipPath = `inset(${(1 - easedProgress) * 100}% 0 0 0)`;
         gradientAngle = 0;
         break;
-      case 'diagonal':
+      case 'diagonal': {
         const x = easedProgress * 150 - 50;
         clipPath = `polygon(${x}% 0, ${x + 100}% 0, ${x + 50}% 100%, ${x - 50}% 100%)`;
         gradientAngle = 45;
         break;
+      }
     }
     
     keyframes.push({
@@ -409,7 +410,7 @@ export function createTransitionSequence(sections, options = {}) {
       
       // Choose transition based on section types
       let transitionType = defaultTransition;
-      let transitionOptions = { duration: transitionDuration };
+      const transitionOptions = { duration: transitionDuration };
       
       // Smart transition selection
       if (section.type === 'overview' && nextSection.type === 'detail') {

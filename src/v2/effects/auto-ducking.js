@@ -139,7 +139,7 @@ export class AutoDuckingEngine {
     }
 
     // Find the most recent event before this timestamp
-    let currentGain = 1.0;
+    const currentGain = 1.0;
     let lastEvent = null;
 
     for (const event of this.duckingEvents) {

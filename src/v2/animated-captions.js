@@ -89,7 +89,7 @@ export class AnimatedCaptionRenderer {
 
     for (const line of lines) {
       // Check for timestamp format: "00:00:05,000 --> 00:00:08,000"
-      const timestampMatch = line.match(/(\d{2}:\d{2}:\d{2}[,\.]\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}[,\.]\d{3})/);
+      const timestampMatch = line.match(/(\d{2}:\d{2}:\d{2}[,.]\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}[,.]\d{3})/);
       
       if (timestampMatch) {
         currentTime = this.parseTimestamp(timestampMatch[1]);
@@ -122,7 +122,7 @@ export class AnimatedCaptionRenderer {
    * Parse SRT timestamp to seconds
    */
   parseTimestamp(ts) {
-    const [time, ms] = ts.split(/[,\.]/);
+    const [time, ms] = ts.split(/[,.]/);
     const [h, m, s] = time.split(':').map(Number);
     return h * 3600 + m * 60 + s + (parseInt(ms) / 1000);
   }
@@ -517,7 +517,9 @@ export async function addAnimatedCaptions(inputVideo, outputPath, options = {}) 
   // Cleanup
   try {
     await execAsync(`rm -rf "${tempDir}"`);
-  } catch {}
+  } catch {
+    // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+  }
 
   return outputPath;
 }

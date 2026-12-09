@@ -350,7 +350,7 @@ function detectTechStack(filename, structure) {
 }
 
 function extractRepoName(url) {
-  const match = url.match(/\/([^\/]+?)(\.git)?$/);
+  const match = url.match(/\/([^/]+?)(\.git)?$/);
   return match ? match[1] : 'Unknown Project';
 }
 

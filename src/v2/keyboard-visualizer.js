@@ -404,7 +404,9 @@ export async function addKeyboardOverlay(inputVideo, outputPath, keyEvents, opti
   // Cleanup
   try {
     await execAsync(`rm -rf "${tempDir}"`);
-  } catch {}
+  } catch {
+    // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+  }
 
   return outputPath;
 }

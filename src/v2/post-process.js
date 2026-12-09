@@ -501,7 +501,7 @@ export async function combineVideoAudio(videoPath, audioPath, outputPath, option
   );
   const videoDuration = parseFloat(durationStr.trim()) || 30;
 
-  let audioFilters = [];
+  const audioFilters = [];
   
   // Apply noise reduction to voiceover
   if (noiseReduction.enabled) {

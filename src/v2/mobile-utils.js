@@ -18,7 +18,7 @@ function sanitizeInput(input, context = 'input') {
     throw new Error(`Invalid ${context}: must be a string`);
   }
   // Block shell metacharacters and control sequences
-  const dangerous = /[;&|`$(){}\[\]<>\\\n\r]/;
+  const dangerous = /[;&|`$(){}[\]<>\\\n\r]/;
   if (dangerous.test(input)) {
     throw new Error(`Invalid ${context}: contains forbidden characters`);
   }

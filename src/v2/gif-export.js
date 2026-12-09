@@ -149,7 +149,9 @@ export class GifExporter {
 
     } finally {
       // Cleanup palette
-      try { await unlink(tempPalette); } catch {}
+      try { await unlink(tempPalette); } catch {
+        // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+      }
     }
   }
 

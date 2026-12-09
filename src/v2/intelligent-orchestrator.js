@@ -362,12 +362,13 @@ export class IntelligentOrchestrator {
           }
           break;
           
-        case 'Visual Engagement':
+        case 'Visual Engagement': {
           // Add more visual moments
           const moreVisualMoments = await this.visualMomentDetector.detectMoments();
           this.intelligence.visualMoments = moreVisualMoments;
           this.composition = await this.smartComposer.compose(this.intelligence);
           break;
+        }
           
         case 'Pacing':
           // Adjust pacing style
@@ -452,11 +453,12 @@ export class IntelligentOrchestrator {
           await this.sleep(action.duration || 300);
           break;
           
-        case 'scroll':
+        case 'scroll': {
           const scrollY = action.params?.y || action.params?.scrollY || 300;
           await this.page.evaluate(y => window.scrollTo({ top: y, behavior: 'smooth' }), scrollY);
           await this.sleep(action.duration || 800);
           break;
+        }
           
         case 'wait':
           await this.sleep(action.duration || 500);
@@ -607,7 +609,9 @@ export class IntelligentOrchestrator {
           await element.click();
           await this.sleep(300);
         }
-      } catch {}
+      } catch {
+        // a dismiss target that detaches or cannot be clicked is skipped; try the next selector
+      }
     }
   }
   
@@ -619,7 +623,9 @@ export class IntelligentOrchestrator {
     try {
       if (this.context) await this.context.close().catch(() => {});
       if (this.browser) await this.browser.close().catch(() => {});
-    } catch {}
+    } catch {
+      // close is best effort; the browser may already be gone
+    }
   }
   
   // ============================================================

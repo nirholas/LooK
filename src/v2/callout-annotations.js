@@ -128,7 +128,7 @@ export class CalloutRenderer {
       radius: options.radius || 50,
       label: options.label || '',
       color: options.color || this.style.color,
-      pulse: options.pulse || true,
+      pulse: options.pulse ?? true,
       startTime: options.startTime || 0,
       endTime: options.endTime || 999
     });
@@ -332,21 +332,23 @@ export class CalloutRenderer {
     const endY = to.y * this.height;
 
     switch (style) {
-      case ArrowStyle.CURVED:
+      case ArrowStyle.CURVED: {
         // Bezier curve
         const midX = (startX + endX) / 2;
         const midY = Math.min(startY, endY) - 50;
         return `M ${startX} ${startY} Q ${midX} ${midY} ${endX} ${endY}`;
+      }
 
       case ArrowStyle.ELBOW:
         // L-shaped path
         return `M ${startX} ${startY} L ${startX} ${endY} L ${endX} ${endY}`;
 
-      case ArrowStyle.HAND_DRAWN:
+      case ArrowStyle.HAND_DRAWN: {
         // Slightly wobbly path
         const wobble1 = (startX + endX) / 2 + (Math.random() - 0.5) * 20;
         const wobble2 = (startY + endY) / 2 + (Math.random() - 0.5) * 20;
         return `M ${startX} ${startY} C ${wobble1} ${startY} ${wobble2} ${endY} ${endX} ${endY}`;
+      }
 
       case ArrowStyle.STRAIGHT:
       default:
@@ -623,7 +625,9 @@ export async function addCallouts(inputVideo, outputPath, annotations, options =
   // Cleanup
   try {
     await execAsync(`rm -rf "${tempDir}"`);
-  } catch {}
+  } catch {
+    // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+  }
 
   return outputPath;
 }

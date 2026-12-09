@@ -128,7 +128,7 @@ export async function professionalPostProcess(inputVideo, options = {}) {
   await mkdir(tempDir, { recursive: true });
   const outputPath = join(tempDir, 'processed.mp4');
 
-  let filters = [`scale=${width}:${height}`];
+  const filters = [`scale=${width}:${height}`];
 
   // Subtle vignette effect
   if (addVignette) {

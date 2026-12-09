@@ -257,7 +257,7 @@ export class WorkflowDetector {
         );
         const texts = [];
         let node;
-        while (node = walker.nextNode()) {
+        while ((node = walker.nextNode()) !== null) {
           const text = node.textContent.trim();
           if (text.length > 2 && text.length < 100) {
             texts.push(text.toLowerCase());
@@ -413,7 +413,9 @@ export class WorkflowDetector {
               firstText: elements[0].textContent?.trim().slice(0, 50)
             });
           }
-        } catch {}
+        } catch {
+          // an invalid selector throws in querySelectorAll; skip that selector
+        }
       }
       
       return { score, matched };

@@ -265,7 +265,9 @@ export class SceneTransitionManager {
     // Cleanup
     try {
       await execAsync(`rm -rf "${tempDir}"`);
-    } catch {}
+    } catch {
+      // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+    }
 
     return outputPath;
   }
@@ -310,7 +312,9 @@ export class SceneTransitionManager {
     // Cleanup
     try {
       await execAsync(`rm -rf "${tempDir}"`);
-    } catch {}
+    } catch {
+      // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+    }
 
     return outputPath;
   }
@@ -371,7 +375,9 @@ export async function addTransitions(inputVideo, outputPath, markers, options = 
   // Cleanup
   try {
     await execAsync(`rm -rf "${tempDir}"`);
-  } catch {}
+  } catch {
+    // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+  }
 
   return outputPath;
 }

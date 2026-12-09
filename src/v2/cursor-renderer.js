@@ -70,7 +70,7 @@ export class CursorRenderer {
     const offset = this.shadowBlur + 2 + (glowExtra / 2);
     
     // Build filter with optional glow
-    let filterDefs = `
+    const filterDefs = `
       <defs>
         <filter id="shadow" x="-100%" y="-100%" width="300%" height="300%">
           <feDropShadow dx="1" dy="2" stdDeviation="${this.shadowBlur / 2}" flood-opacity="${this.shadowOpacity}"/>

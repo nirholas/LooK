@@ -362,7 +362,7 @@ export class SmartComposer {
           
         case 'solution':
         case 'transition':
-        case 'discovery':
+        case 'discovery': {
           content.content = {
             type: 'solution',
             text: product.story?.solution || product.valueProposition?.primary || ''
@@ -374,10 +374,11 @@ export class SmartComposer {
             { type: 'highlight', params: ctaElement, duration: 1000 }
           ];
           break;
+        }
           
         case 'demo':
         case 'journey':
-        case 'after':
+        case 'after': {
           // Main demo content - use workflows and visual moments
           const bestWorkflow = workflows?.find(w => !w.skipReason) || null;
           const topMoments = (visualMoments || []).slice(0, 3);
@@ -392,10 +393,11 @@ export class SmartComposer {
           // Build demo actions
           content.actions = this.buildDemoActions(bestWorkflow, topMoments, phase.duration);
           break;
+        }
           
         case 'feature1':
         case 'feature2':
-        case 'feature3':
+        case 'feature3': {
           const featureIndex = parseInt(phase.name.replace('feature', '')) - 1;
           const feature = product.features?.[featureIndex];
           const moment = visualMoments?.[featureIndex];
@@ -417,6 +419,7 @@ export class SmartComposer {
             ];
           }
           break;
+        }
           
         case 'proof':
         case 'results':
@@ -433,7 +436,7 @@ export class SmartComposer {
           break;
           
         case 'cta':
-        case 'invite':
+        case 'invite': {
           content.content = {
             type: 'cta',
             text: product.messaging?.ctas?.[0] || 'Try it free today'
@@ -445,6 +448,7 @@ export class SmartComposer {
             { type: 'click', params: cta, duration: 300 }
           ];
           break;
+        }
           
         case 'integration':
         case 'value':

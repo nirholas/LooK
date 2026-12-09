@@ -973,7 +973,7 @@ program
       console.log(chalk.dim(`  Output: ${options.output}\n`));
       
       let currentInput = resolve(input);
-      let tempFiles = [];
+      const tempFiles = [];
       
       // Add lower third if specified
       if (options.lowerThird) {
@@ -1045,7 +1045,9 @@ program
       // Cleanup temp files
       for (const file of tempFiles) {
         if (file) {
-          try { await unlink(file); } catch {}
+          try { await unlink(file); } catch {
+            // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+          }
         }
       }
       

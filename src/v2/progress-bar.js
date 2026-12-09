@@ -105,7 +105,7 @@ export class ProgressBarGenerator {
     const dotSize = barHeight;
     const spacing = (width - dotSize * dotCount) / (dotCount + 1);
     
-    let filters = [];
+    const filters = [];
     
     for (let i = 0; i < dotCount; i++) {
       const xPos = spacing + i * (dotSize + spacing);
@@ -136,7 +136,7 @@ export class ProgressBarGenerator {
     
     // Draw a simple pie-like progress using multiple segments
     const segments = 12;
-    let filters = [];
+    const filters = [];
     
     // Background circle
     filters.push(
@@ -166,7 +166,7 @@ export class ProgressBarGenerator {
       return this.generateBarFilter(duration, width, yPos, barHeight, fgColor, bgColor);
     }
 
-    let filters = [];
+    const filters = [];
     const segmentCount = chapters.length;
     const gapWidth = 4;
     const segmentWidth = (width - gapWidth * (segmentCount - 1)) / segmentCount;

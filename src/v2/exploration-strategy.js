@@ -199,11 +199,12 @@ export class ExplorationStrategy {
         // Always go deeper if possible
         return true;
         
-      case ExplorationStrategyType.BREADTH_FIRST:
+      case ExplorationStrategyType.BREADTH_FIRST: {
         // Only go deeper if all siblings are explored
         const siblings = this.graph.getSiblings(currentNode.id);
         const unexploredSiblings = siblings.filter(s => s.hasUnexploredLinks());
         return unexploredSiblings.length === 0;
+      }
         
       case ExplorationStrategyType.PRIORITY:
         // Go deeper if node seems high-value
@@ -241,13 +242,14 @@ export class ExplorationStrategy {
     
     // Strategy-specific decisions
     switch (this.strategy) {
-      case ExplorationStrategyType.BREADTH_FIRST:
+      case ExplorationStrategyType.BREADTH_FIRST: {
         // Go back to explore siblings first
         const parent = this.graph.getParent(currentNode.id);
         if (parent && parent.hasUnexploredLinks()) {
           return true;
         }
         break;
+      }
         
       case ExplorationStrategyType.DEPTH_FIRST:
         // Only go back when fully explored
@@ -316,10 +318,11 @@ export class ExplorationStrategy {
     let reason;
     
     switch (this.strategy) {
-      case ExplorationStrategyType.AI_GUIDED:
+      case ExplorationStrategyType.AI_GUIDED: {
         const aiDecision = await this.aiSelectNextAction(currentNode, validLinks);
         this.stats.aiDecisions++;
         return aiDecision;
+      }
         
       case ExplorationStrategyType.PRIORITY:
         selectedLink = this.selectByPriority(validLinks);
