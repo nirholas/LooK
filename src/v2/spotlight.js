@@ -223,18 +223,20 @@ export class SpotlightRenderer {
     const fillOpacity = opacity;
 
     switch (shape) {
-      case SpotlightShape.CIRCLE:
+      case SpotlightShape.CIRCLE: {
         const r = Math.max(w, h) / 2;
         const cx = x + w / 2;
         const cy = y + h / 2;
         return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="black" fill-opacity="${fillOpacity}"/>`;
+      }
 
       case SpotlightShape.ELLIPSE:
         return `<ellipse cx="${x + w/2}" cy="${y + h/2}" rx="${w/2}" ry="${h/2}" fill="black" fill-opacity="${fillOpacity}"/>`;
 
-      case SpotlightShape.PILL:
+      case SpotlightShape.PILL: {
         const pillRadius = Math.min(w, h) / 2;
         return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${pillRadius}" ry="${pillRadius}" fill="black" fill-opacity="${fillOpacity}"/>`;
+      }
 
       case SpotlightShape.RECTANGLE:
       default:
@@ -257,29 +259,33 @@ export class SpotlightRenderer {
 
     let path;
     switch (shape) {
-      case SpotlightShape.CIRCLE:
+      case SpotlightShape.CIRCLE: {
         const r = Math.max(w, h) / 2;
         path = `<circle cx="${x + w/2}" cy="${y + h/2}" r="${r}"`;
         break;
+      }
       case SpotlightShape.ELLIPSE:
         path = `<ellipse cx="${x + w/2}" cy="${y + h/2}" rx="${w/2}" ry="${h/2}"`;
         break;
-      case SpotlightShape.PILL:
+      case SpotlightShape.PILL: {
         const pillR = Math.min(w, h) / 2;
         path = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${pillR}" ry="${pillR}"`;
         break;
+      }
       default:
         path = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${borderRadius}" ry="${borderRadius}"`;
     }
 
+    const filterId = `glow-${Math.random().toString(36).substr(2, 9)}`;
+
     return `
       <defs>
-        <filter id="glow-${Math.random().toString(36).substr(2, 9)}" x="-50%" y="-50%" width="200%" height="200%">
+        <filter id="${filterId}" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur in="SourceGraphic" stdDeviation="${this.glowSize}" result="blur"/>
         </filter>
       </defs>
       ${path} fill="none" stroke="${this.glowColor}" stroke-width="${this.glowSize}" 
-              stroke-opacity="${glowOpacity}" filter="url(#glow-${Math.random().toString(36).substr(2, 9)})"/>
+              stroke-opacity="${glowOpacity}" filter="url(#${filterId})"/>
     `;
   }
 
@@ -404,7 +410,9 @@ export async function addSpotlight(inputVideo, outputPath, regions, options = {}
 
   try {
     await execAsync(`rm -rf "${tempDir}"`);
-  } catch {}
+  } catch {
+    // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+  }
 
   return outputPath;
 }
