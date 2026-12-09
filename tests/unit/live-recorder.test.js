@@ -66,8 +66,11 @@ describe('LiveRecorder', () => {
   });
   
   describe('constructor', () => {
-    it('should initialize with default options', () => {
+    it('should initialize with default options when a display is available', () => {
+      // Headless defaults depend on the host: Linux without DISPLAY/WAYLAND_DISPLAY forces headless.
+      vi.stubEnv('DISPLAY', ':0');
       const r = new LiveRecorder();
+      vi.unstubAllEnvs();
       
       expect(r.options.width).toBe(1920);
       expect(r.options.height).toBe(1080);
@@ -76,6 +79,23 @@ describe('LiveRecorder', () => {
       expect(r.options.duration).toBe(20000);
       expect(r.options.headless).toBe(false);
       expect(r.options.autoDemo).toBe(true);
+    });
+
+    it('should force headless on Linux when no display server is available', () => {
+      const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+      Object.defineProperty(process, 'platform', { value: 'linux' });
+      vi.stubEnv('DISPLAY', '');
+      vi.stubEnv('WAYLAND_DISPLAY', '');
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        const r = new LiveRecorder({ headless: false });
+        expect(r.options.headless).toBe(true);
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('No display detected'));
+      } finally {
+        warn.mockRestore();
+        vi.unstubAllEnvs();
+        Object.defineProperty(process, 'platform', platform);
+      }
     });
     
     it('should start in idle state', () => {

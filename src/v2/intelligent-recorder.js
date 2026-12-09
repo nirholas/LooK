@@ -39,7 +39,7 @@ import { extractPageElements } from './ai-enhanced.js';
 /**
  * Natural cursor movement with realistic human-like behavior
  */
-class NaturalCursor {
+export class NaturalCursor {
   constructor(page, tracker, width, height) {
     this.page = page;
     this.tracker = tracker;
@@ -192,7 +192,7 @@ class NaturalCursor {
 /**
  * Intelligent element prioritizer
  */
-class ElementPrioritizer {
+export class ElementPrioritizer {
   constructor() {
     // Weight factors for different element characteristics
     this.weights = {
@@ -272,7 +272,7 @@ class ElementPrioritizer {
 /**
  * Demo flow planner - creates a coherent story
  */
-class DemoFlowPlanner {
+export class DemoFlowPlanner {
   /**
    * Create a demo flow based on page analysis
    */
@@ -711,7 +711,9 @@ export class IntelligentRecorder {
           await el.click();
           await this.sleep(300);
         }
-      } catch {}
+      } catch {
+        // a dismiss target that detaches or cannot be clicked is skipped; try the next selector
+      }
     }
   }
 
@@ -722,7 +724,9 @@ export class IntelligentRecorder {
   async cleanup() {
     try {
       if (this.browser) await this.browser.close();
-    } catch {}
+    } catch {
+      // close is best effort; the browser may already be gone
+    }
   }
 
   log(msg) {

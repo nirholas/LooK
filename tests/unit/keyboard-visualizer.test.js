@@ -1,12 +1,15 @@
 /**
- * Tests for keyboard-visualizer.js - On-screen keyboard shortcut display
+ * Tests for keyboard-visualizer.js - on-screen keyboard shortcut overlays
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { mkdtemp, rm, readdir, stat } from 'fs/promises';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import {
   KeyboardVisualizer,
   KeyStyle,
-  KeyPresets,
-  KeyboardLayouts
+  KeyPosition,
+  parseKeyboardFromScript
 } from '../../src/v2/keyboard-visualizer.js';
 
 describe('KeyStyle', () => {
@@ -15,52 +18,23 @@ describe('KeyStyle', () => {
     expect(KeyStyle.WINDOWS).toBe('windows');
     expect(KeyStyle.MINIMAL).toBe('minimal');
     expect(KeyStyle.DARK).toBe('dark');
+    expect(KeyStyle.LIGHT).toBe('light');
   });
 });
 
-describe('KeyPresets', () => {
-  it('should define presets for each style', () => {
-    expect(KeyPresets[KeyStyle.MAC]).toBeDefined();
-    expect(KeyPresets[KeyStyle.WINDOWS]).toBeDefined();
-    expect(KeyPresets[KeyStyle.MINIMAL]).toBeDefined();
-    expect(KeyPresets[KeyStyle.DARK]).toBeDefined();
+describe('KeyPosition', () => {
+  it('should define normalized anchors inside the frame', () => {
+    for (const position of Object.values(KeyPosition)) {
+      expect(position.x).toBeGreaterThan(0);
+      expect(position.x).toBeLessThan(1);
+      expect(position.y).toBeGreaterThan(0);
+      expect(position.y).toBeLessThan(1);
+    }
   });
 
-  it('should have required styling properties', () => {
-    Object.values(KeyPresets).forEach(preset => {
-      expect(preset).toHaveProperty('backgroundColor');
-      expect(preset).toHaveProperty('textColor');
-      expect(preset).toHaveProperty('borderRadius');
-      expect(preset).toHaveProperty('fontSize');
-    });
-  });
-
-  it('should have Mac-specific symbol mappings', () => {
-    const mac = KeyPresets[KeyStyle.MAC];
-    expect(mac.symbols).toBeDefined();
-    expect(mac.symbols.cmd).toBe('⌘');
-    expect(mac.symbols.alt).toBe('⌥');
-    expect(mac.symbols.ctrl).toBe('⌃');
-    expect(mac.symbols.shift).toBe('⇧');
-  });
-});
-
-describe('KeyboardLayouts', () => {
-  it('should define layouts for mac and windows', () => {
-    expect(KeyboardLayouts.mac).toBeDefined();
-    expect(KeyboardLayouts.windows).toBeDefined();
-  });
-
-  it('should have modifier key mappings', () => {
-    expect(KeyboardLayouts.mac.modifiers).toContain('cmd');
-    expect(KeyboardLayouts.mac.modifiers).toContain('alt');
-    expect(KeyboardLayouts.mac.modifiers).toContain('shift');
-    expect(KeyboardLayouts.mac.modifiers).toContain('ctrl');
-
-    expect(KeyboardLayouts.windows.modifiers).toContain('ctrl');
-    expect(KeyboardLayouts.windows.modifiers).toContain('alt');
-    expect(KeyboardLayouts.windows.modifiers).toContain('shift');
-    expect(KeyboardLayouts.windows.modifiers).toContain('win');
+  it('should order the horizontal anchors left to right', () => {
+    expect(KeyPosition.BOTTOM_LEFT.x).toBeLessThan(KeyPosition.BOTTOM_CENTER.x);
+    expect(KeyPosition.BOTTOM_CENTER.x).toBeLessThan(KeyPosition.BOTTOM_RIGHT.x);
   });
 });
 
@@ -68,170 +42,225 @@ describe('KeyboardVisualizer', () => {
   let visualizer;
 
   beforeEach(() => {
-    visualizer = new KeyboardVisualizer({
-      style: KeyStyle.MAC,
-      position: 'bottom-center',
-      size: 'medium'
-    });
+    visualizer = new KeyboardVisualizer({ width: 1000, height: 500, fps: 10 });
   });
 
   describe('constructor', () => {
     it('should initialize with default options', () => {
       const v = new KeyboardVisualizer();
-      expect(v.options.style).toBe(KeyStyle.MAC);
-      expect(v.options.position).toBe('bottom-center');
-      expect(v.options.size).toBe('medium');
+      expect(v.width).toBe(1920);
+      expect(v.height).toBe(1080);
+      expect(v.fps).toBe(30);
+      expect(v.style).toBe(KeyStyle.MAC);
+      expect(v.position).toBe(KeyPosition.BOTTOM_CENTER);
+      expect(v.theme.fontSize).toBe(24);
+      expect(v.keyEvents).toEqual([]);
     });
 
-    it('should accept custom options', () => {
+    it('should merge a custom theme over the default theme', () => {
       const v = new KeyboardVisualizer({
-        style: KeyStyle.WINDOWS,
-        position: 'top-right',
-        size: 'large'
+        style: KeyStyle.WINDOWS, position: KeyPosition.TOP_CENTER, theme: { fontSize: 40, keyText: '#000' }
       });
-      expect(v.options.style).toBe(KeyStyle.WINDOWS);
-      expect(v.options.position).toBe('top-right');
-      expect(v.options.size).toBe('large');
+      expect(v.style).toBe(KeyStyle.WINDOWS);
+      expect(v.position).toBe(KeyPosition.TOP_CENTER);
+      expect(v.theme.fontSize).toBe(40);
+      expect(v.theme.keyText).toBe('#000');
+      expect(v.theme.padding).toBe(12);
     });
   });
 
-  describe('parseShortcut', () => {
-    it('should parse simple key', () => {
-      const keys = visualizer.parseShortcut('a');
-      expect(keys).toEqual(['a']);
+  describe('addKeyPress', () => {
+    it('should store keys with start and end time from a default 1.5s duration', () => {
+      visualizer.addKeyPress(['Cmd', 'S'], 2);
+      expect(visualizer.keyEvents).toEqual([{ keys: ['Cmd', 'S'], start: 2, end: 3.5 }]);
     });
 
-    it('should parse modifier + key', () => {
-      const keys = visualizer.parseShortcut('cmd+c');
-      expect(keys).toEqual(['cmd', 'c']);
-    });
-
-    it('should parse multiple modifiers', () => {
-      const keys = visualizer.parseShortcut('cmd+shift+s');
-      expect(keys).toEqual(['cmd', 'shift', 's']);
-    });
-
-    it('should handle case-insensitive input', () => {
-      const keys = visualizer.parseShortcut('CMD+C');
-      expect(keys).toEqual(['cmd', 'c']);
+    it('should wrap a single key in an array', () => {
+      visualizer.addKeyPress('Enter', 0, 1);
+      expect(visualizer.keyEvents[0]).toEqual({ keys: ['Enter'], start: 0, end: 1 });
     });
   });
 
-  describe('formatKey', () => {
-    it('should format key with Mac symbols', () => {
-      const formatted = visualizer.formatKey('cmd');
-      expect(formatted).toBe('⌘');
+  describe('parseKeyCombo', () => {
+    it('should split on plus signs', () => {
+      expect(visualizer.parseKeyCombo('Cmd+Shift+P')).toEqual(['Cmd', 'Shift', 'P']);
     });
 
-    it('should format shift key', () => {
-      const formatted = visualizer.formatKey('shift');
-      expect(formatted).toBe('⇧');
+    it('should split on whitespace and drop empties', () => {
+      expect(visualizer.parseKeyCombo('Ctrl + C')).toEqual(['Ctrl', 'C']);
     });
 
-    it('should format alt/option key', () => {
-      const formatted = visualizer.formatKey('alt');
-      expect(formatted).toBe('⌥');
-    });
-
-    it('should capitalize regular keys', () => {
-      const formatted = visualizer.formatKey('s');
-      expect(formatted).toBe('S');
+    it('should return a single key unchanged', () => {
+      expect(visualizer.parseKeyCombo('Escape')).toEqual(['Escape']);
     });
   });
 
-  describe('renderSVG', () => {
-    it('should generate SVG for shortcut', () => {
-      const svg = visualizer.renderSVG('cmd+s');
-
-      expect(svg).toContain('<svg');
-      expect(svg).toContain('</svg>');
-      expect(svg).toContain('⌘');
-      expect(svg).toContain('S');
+  describe('getKeySymbol', () => {
+    it('should use macOS glyphs for the MAC style', () => {
+      expect(visualizer.getKeySymbol('cmd')).toBe('⌘');
+      expect(visualizer.getKeySymbol('Shift')).toBe('⇧');
+      expect(visualizer.getKeySymbol('OPTION')).toBe('⌥');
+      expect(visualizer.getKeySymbol('Enter')).toBe('↵');
+      expect(visualizer.getKeySymbol('Backspace')).toBe('⌫');
     });
 
-    it('should apply correct styling', () => {
-      const svg = visualizer.renderSVG('cmd+c');
-
-      expect(svg).toContain('fill');
-      expect(svg).toContain('rx'); // border radius
+    it('should use text labels for non-Mac styles', () => {
+      const win = new KeyboardVisualizer({ style: KeyStyle.WINDOWS });
+      expect(win.getKeySymbol('cmd')).toBe('Win');
+      expect(win.getKeySymbol('ctrl')).toBe('Ctrl');
+      expect(win.getKeySymbol('Delete')).toBe('Del');
+      expect(win.getKeySymbol('space')).toBe('Space');
     });
 
-    it('should render multiple keys', () => {
-      const svg = visualizer.renderSVG('cmd+shift+p');
+    it('should share arrow glyphs across platforms', () => {
+      const win = new KeyboardVisualizer({ style: KeyStyle.WINDOWS });
+      expect(visualizer.getKeySymbol('up')).toBe('↑');
+      expect(win.getKeySymbol('up')).toBe('↑');
+    });
 
+    it('should upper-case keys without a symbol', () => {
+      expect(visualizer.getKeySymbol('p')).toBe('P');
+      expect(visualizer.getKeySymbol('f12')).toBe('F12');
+    });
+  });
+
+  describe('renderKeyGroup', () => {
+    it('should draw one key cap per key and a plus sign between them', () => {
+      const svg = visualizer.renderKeyGroup(['Cmd', 'Shift', 'P'], 1, 1, 0);
+
+      expect(svg.match(/<rect /g)).toHaveLength(3);
       expect(svg).toContain('⌘');
       expect(svg).toContain('⇧');
-      expect(svg).toContain('P');
+      expect(svg.match(/>\s*\+\s*</g)).toHaveLength(2);
+    });
+
+    it('should not draw a plus sign for a single key', () => {
+      expect(visualizer.renderKeyGroup(['Enter'], 1, 1, 0)).not.toMatch(/>\s*\+\s*</);
+    });
+
+    it('should apply opacity and scale to the group', () => {
+      const svg = visualizer.renderKeyGroup(['A'], 0.5, 0.9, 0);
+      expect(svg).toContain('opacity="0.5"');
+      expect(svg).toContain('scale(0.9)');
+    });
+
+    it('should center the group on the anchor', () => {
+      // one key: width max(1 * 24 * 0.7 + 24, 48) = 48.0 at scale 1, anchor x = 500
+      const svg = visualizer.renderKeyGroup(['A'], 1, 1, 0);
+      const x = Number(svg.match(/translate\(([\d.]+),/)[1]);
+      expect(x).toBeCloseTo(500 - 48.8 / 2, 0);
+    });
+
+    it('should push the group down by the y offset', () => {
+      const y = svg => Number(svg.match(/translate\([\d.-]+, ([\d.-]+)\)/)[1]);
+      expect(y(visualizer.renderKeyGroup(['A'], 1, 1, 100))).toBeCloseTo(y(visualizer.renderKeyGroup(['A'], 1, 1, 0)) + 100);
+    });
+
+    it('should widen the cap for longer labels', () => {
+      const widthOf = svg => Number(svg.match(/<rect [^>]*?\swidth="([\d.]+)"/)[1]);
+      expect(widthOf(visualizer.renderKeyGroup(['Escape'], 1, 1, 0)))
+        .toBeGreaterThanOrEqual(widthOf(visualizer.renderKeyGroup(['A'], 1, 1, 0)));
+      const win = new KeyboardVisualizer({ style: KeyStyle.WINDOWS });
+      expect(widthOf(win.renderKeyGroup(['Shift'], 1, 1, 0))).toBeGreaterThan(widthOf(win.renderKeyGroup(['A'], 1, 1, 0)));
+    });
+
+    it('should escape key text', () => {
+      const svg = visualizer.renderKeyGroup(['<'], 1, 1, 0);
+      expect(svg).toContain('&lt;');
     });
   });
 
-  describe('getPosition', () => {
-    it('should calculate position for bottom-center', () => {
-      const pos = visualizer.getPosition(1920, 1080);
+  describe('generateKeysSVG', () => {
+    const event = { keys: ['Cmd', 'S'], start: 0, end: 2 };
 
-      expect(pos.x).toBeCloseTo(960, -1);
-      expect(pos.y).toBeGreaterThan(900);
+    it('should include the shadow and gradient defs and the keys', () => {
+      const svg = visualizer.generateKeysSVG([event], 1);
+
+      expect(svg).toContain('width="1000" height="500"');
+      expect(svg).toContain('id="keyShadow"');
+      expect(svg).toContain('id="keyGradient"');
+      expect(svg).toContain('⌘');
     });
 
-    it('should calculate position for top-right', () => {
-      const v = new KeyboardVisualizer({ position: 'top-right' });
-      const pos = v.getPosition(1920, 1080);
-
-      expect(pos.x).toBeGreaterThan(1400);
-      expect(pos.y).toBeLessThan(200);
+    it('should fade and scale in during the first 0.15s', () => {
+      const svg = visualizer.generateKeysSVG([event], 0.075);
+      expect(svg).toContain('opacity="0.5"');
+      expect(svg).toContain('scale(0.9)');
     });
 
-    it('should calculate position for bottom-right', () => {
-      const v = new KeyboardVisualizer({ position: 'bottom-right' });
-      const pos = v.getPosition(1920, 1080);
-
-      expect(pos.x).toBeGreaterThan(1400);
-      expect(pos.y).toBeGreaterThan(900);
-    });
-  });
-
-  describe('getSizeMultiplier', () => {
-    it('should return smaller multiplier for small size', () => {
-      const v = new KeyboardVisualizer({ size: 'small' });
-      expect(v.getSizeMultiplier()).toBeLessThan(1);
+    it('should hold at full opacity in the middle', () => {
+      const svg = visualizer.generateKeysSVG([event], 1);
+      expect(svg).toContain('opacity="1"');
+      expect(svg).toContain('scale(1)');
     });
 
-    it('should return 1 for medium size', () => {
-      expect(visualizer.getSizeMultiplier()).toBe(1);
+    it('should fade out during the last 0.3s', () => {
+      const svg = visualizer.generateKeysSVG([event], 1.85);
+      expect(svg).toMatch(/opacity="0\.4999\d*"|opacity="0\.5"/);
     });
 
-    it('should return larger multiplier for large size', () => {
-      const v = new KeyboardVisualizer({ size: 'large' });
-      expect(v.getSizeMultiplier()).toBeGreaterThan(1);
+    it('should stack simultaneous events vertically', () => {
+      const y = svg => [...svg.matchAll(/translate\([\d.-]+, ([\d.-]+)\)/g)].map(m => Number(m[1]));
+      const [first, second] = y(visualizer.generateKeysSVG([event, { ...event, keys: ['Ctrl', 'C'] }], 1));
+      expect(second).toBeGreaterThan(first);
     });
   });
 
-  describe('recordKeyPress', () => {
-    it('should record key press with timestamp', () => {
-      visualizer.recordKeyPress('cmd+s', 5000);
+  describe('frame rendering', () => {
+    let dir;
 
-      const keyPresses = visualizer.getKeyPresses();
-      expect(keyPresses).toHaveLength(1);
-      expect(keyPresses[0].shortcut).toBe('cmd+s');
-      expect(keyPresses[0].timestamp).toBe(5000);
+    beforeEach(async () => {
+      dir = await mkdtemp(join(tmpdir(), 'look-keys-'));
     });
 
-    it('should record multiple key presses', () => {
-      visualizer.recordKeyPress('cmd+s', 5000);
-      visualizer.recordKeyPress('cmd+c', 7000);
-      visualizer.recordKeyPress('cmd+v', 8000);
+    afterEach(async () => {
+      await rm(dir, { recursive: true, force: true });
+    });
 
-      expect(visualizer.getKeyPresses()).toHaveLength(3);
+    it('should write a transparent frame when no key is active', async () => {
+      visualizer.addKeyPress(['A'], 5);
+      const out = join(dir, 'empty.png');
+
+      await visualizer.renderFrame(0, out);
+      expect((await stat(out)).size).toBeGreaterThan(0);
+    });
+
+    it('should write a frame with the active keys', async () => {
+      visualizer.addKeyPress(['Cmd', 'K'], 0);
+      const out = join(dir, 'keys.png');
+
+      await visualizer.renderFrame(0.5, out);
+      expect((await stat(out)).size).toBeGreaterThan(0);
+    });
+
+    it('should generate one numbered PNG per frame', async () => {
+      const paths = await visualizer.generateFrames(dir, 0.3);
+
+      expect(paths).toHaveLength(3);
+      expect((await readdir(dir)).sort()).toEqual(['key_000000.png', 'key_000001.png', 'key_000002.png']);
     });
   });
+});
 
-  describe('clearKeyPresses', () => {
-    it('should clear all recorded key presses', () => {
-      visualizer.recordKeyPress('cmd+s', 5000);
-      visualizer.recordKeyPress('cmd+c', 7000);
-      visualizer.clearKeyPresses();
+describe('parseKeyboardFromScript', () => {
+  it('should find bracketed key combinations in order', () => {
+    const events = parseKeyboardFromScript('Press [Cmd+K] to open search, then [Enter] to confirm.');
 
-      expect(visualizer.getKeyPresses()).toHaveLength(0);
-    });
+    expect(events.map(e => e.keys)).toEqual(['Cmd+K', 'Enter']);
+  });
+
+  it('should space the events two seconds apart starting at one second', () => {
+    const events = parseKeyboardFromScript('[A] [B] [C]');
+
+    expect(events.map(e => e.timestamp)).toEqual([1, 3, 5]);
+    expect(events.every(e => e.duration === 1.5)).toBe(true);
+  });
+
+  it('should ignore brackets that are not key names', () => {
+    expect(parseKeyboardFromScript('see [1] and [a b] and [foo-bar]')).toEqual([]);
+  });
+
+  it('should return an empty list for a script without keys', () => {
+    expect(parseKeyboardFromScript('Nothing to press here.')).toEqual([]);
   });
 });

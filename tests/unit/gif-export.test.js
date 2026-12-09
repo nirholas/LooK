@@ -1,26 +1,43 @@
 /**
- * Tests for gif-export.js - High-quality GIF export with palette optimization
+ * Tests for gif-export.js - FFmpeg two-pass GIF export
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   GifExporter,
   GifQuality,
-  DitheringMode
+  DitherMode,
+  estimateGifSize
 } from '../../src/v2/gif-export.js';
 
-describe('GifQuality', () => {
-  it('should define quality levels', () => {
-    expect(GifQuality.HIGH).toBe('high');
-    expect(GifQuality.MEDIUM).toBe('medium');
-    expect(GifQuality.LOW).toBe('low');
+describe('DitherMode', () => {
+  it('should define the ffmpeg paletteuse dither names', () => {
+    expect(DitherMode.NONE).toBe('none');
+    expect(DitherMode.BAYER).toBe('bayer');
+    expect(DitherMode.FLOYD_STEINBERG).toBe('floyd_steinberg');
+    expect(DitherMode.SIERRA2).toBe('sierra2');
+    expect(DitherMode.SIERRA2_4A).toBe('sierra2_4a');
   });
 });
 
-describe('DitheringMode', () => {
-  it('should define dithering modes', () => {
-    expect(DitheringMode.NONE).toBe('none');
-    expect(DitheringMode.BAYER).toBe('bayer');
-    expect(DitheringMode.FLOYD_STEINBERG).toBe('floyd_steinberg');
+describe('GifQuality', () => {
+  it('should define LOW, MEDIUM, HIGH and PREVIEW presets', () => {
+    expect(Object.keys(GifQuality).sort()).toEqual(['HIGH', 'LOW', 'MEDIUM', 'PREVIEW']);
+  });
+
+  it('should give every preset fps, width, colors and a valid dither mode', () => {
+    for (const preset of Object.values(GifQuality)) {
+      expect(preset.fps).toBeGreaterThan(0);
+      expect(preset.width).toBeGreaterThan(0);
+      expect(preset.colors).toBeGreaterThan(0);
+      expect(preset.colors).toBeLessThanOrEqual(256);
+      expect(Object.values(DitherMode)).toContain(preset.dither);
+    }
+  });
+
+  it('should rank HIGH above MEDIUM above LOW above PREVIEW by width', () => {
+    expect(GifQuality.HIGH.width).toBeGreaterThan(GifQuality.MEDIUM.width);
+    expect(GifQuality.MEDIUM.width).toBeGreaterThan(GifQuality.LOW.width);
+    expect(GifQuality.LOW.width).toBeGreaterThan(GifQuality.PREVIEW.width);
   });
 });
 
@@ -28,236 +45,125 @@ describe('GifExporter', () => {
   let exporter;
 
   beforeEach(() => {
-    exporter = new GifExporter({
-      width: 640,
-      fps: 15,
-      quality: GifQuality.MEDIUM
-    });
+    exporter = new GifExporter();
   });
 
   describe('constructor', () => {
     it('should initialize with default options', () => {
-      const e = new GifExporter();
-      expect(e.options.width).toBe(640);
-      expect(e.options.fps).toBe(15);
-      expect(e.options.quality).toBe(GifQuality.MEDIUM);
-      expect(e.options.loop).toBe(true);
+      expect(exporter).toMatchObject({
+        fps: 15,
+        width: 640,
+        colors: 256,
+        dither: DitherMode.FLOYD_STEINBERG,
+        loop: true,
+        loopCount: 0,
+        speed: 1,
+        optimize: true,
+        startTime: 0,
+        endTime: null,
+        duration: null
+      });
     });
 
     it('should accept custom options', () => {
-      const e = new GifExporter({
-        width: 800,
-        fps: 20,
-        quality: GifQuality.HIGH,
-        loop: false
+      const custom = new GifExporter({
+        fps: 24, width: 320, colors: 64, dither: DitherMode.BAYER, loopCount: 3,
+        speed: 2, startTime: 1, endTime: 4, duration: 3, optimize: false
       });
-      expect(e.options.width).toBe(800);
-      expect(e.options.fps).toBe(20);
-      expect(e.options.quality).toBe(GifQuality.HIGH);
-      expect(e.options.loop).toBe(false);
+
+      expect(custom).toMatchObject({
+        fps: 24, width: 320, colors: 64, dither: DitherMode.BAYER, loopCount: 3,
+        speed: 2, startTime: 1, endTime: 4, duration: 3, optimize: false
+      });
+    });
+
+    it('should allow turning looping off', () => {
+      expect(new GifExporter({ loop: false }).loop).toBe(false);
     });
   });
 
-  describe('getQualitySettings', () => {
-    it('should return settings for high quality', () => {
-      const settings = exporter.getQualitySettings(GifQuality.HIGH);
-      
-      expect(settings.maxColors).toBe(256);
-      expect(settings.dithering).toBe(DitheringMode.FLOYD_STEINBERG);
+  describe('buildFilters', () => {
+    const info = { width: 1920, height: 1080, fps: 30, duration: 10 };
+
+    it('should scale with lanczos and then set the fps', () => {
+      expect(exporter.buildFilters(360, info)).toBe('scale=640:360:flags=lanczos,fps=15');
     });
 
-    it('should return settings for medium quality', () => {
-      const settings = exporter.getQualitySettings(GifQuality.MEDIUM);
-      
-      expect(settings.maxColors).toBe(256);
-      expect(settings.dithering).toBe(DitheringMode.BAYER);
+    it('should speed up playback by compressing timestamps', () => {
+      const fast = new GifExporter({ speed: 2 });
+      expect(fast.buildFilters(360, info)).toBe('scale=640:360:flags=lanczos,fps=15,setpts=0.5*PTS');
     });
 
-    it('should return settings for low quality', () => {
-      const settings = exporter.getQualitySettings(GifQuality.LOW);
-      
-      expect(settings.maxColors).toBeLessThan(256);
-      expect(settings.dithering).toBe(DitheringMode.NONE);
-    });
-  });
-
-  describe('buildPaletteFilter', () => {
-    it('should generate palette filter string', () => {
-      const filter = exporter.buildPaletteFilter({
-        maxColors: 256,
-        statsMode: 'full'
-      });
-
-      expect(filter).toContain('palettegen');
-      expect(filter).toContain('max_colors=256');
+    it('should slow down playback by stretching timestamps', () => {
+      const slow = new GifExporter({ speed: 0.5 });
+      expect(slow.buildFilters(360, info)).toContain('setpts=2*PTS');
     });
 
-    it('should include stats_mode for diff', () => {
-      const filter = exporter.buildPaletteFilter({
-        maxColors: 256,
-        statsMode: 'diff'
-      });
-
-      expect(filter).toContain('stats_mode=diff');
+    it('should not add a setpts filter at normal speed', () => {
+      expect(exporter.buildFilters(360, info)).not.toContain('setpts');
     });
   });
 
-  describe('buildGifFilter', () => {
-    it('should generate GIF filter string', () => {
-      const filter = exporter.buildGifFilter({
-        dithering: DitheringMode.FLOYD_STEINBERG
-      });
-
-      expect(filter).toContain('paletteuse');
-      expect(filter).toContain('dither');
+  describe('getDitherFilter', () => {
+    it('should disable dithering for NONE', () => {
+      expect(new GifExporter({ dither: DitherMode.NONE }).getDitherFilter()).toBe('=dither=none');
     });
 
-    it('should handle no dithering', () => {
-      const filter = exporter.buildGifFilter({
-        dithering: DitheringMode.NONE
-      });
-
-      expect(filter).toContain('dither=none');
-    });
-
-    it('should handle bayer dithering', () => {
-      const filter = exporter.buildGifFilter({
-        dithering: DitheringMode.BAYER
-      });
-
-      expect(filter).toContain('bayer');
+    it('should use rectangle diff mode for real dither algorithms', () => {
+      expect(exporter.getDitherFilter()).toBe('=dither=floyd_steinberg:diff_mode=rectangle');
+      expect(new GifExporter({ dither: DitherMode.BAYER }).getDitherFilter())
+        .toBe('=dither=bayer:diff_mode=rectangle');
     });
   });
 
-  describe('calculateScale', () => {
-    it('should calculate scale filter for target width', () => {
-      const scale = exporter.calculateScale(1920, 1080, 640);
-
-      expect(scale).toContain('scale=640');
-      expect(scale).toContain('-1'); // maintain aspect ratio
-    });
-
-    it('should handle different aspect ratios', () => {
-      const scale = exporter.calculateScale(1080, 1920, 480);
-
-      expect(scale).toContain('scale=480');
-    });
-  });
-
-  describe('buildFFmpegCommand', () => {
-    it('should build two-pass FFmpeg command', () => {
-      const cmd = exporter.buildFFmpegCommand({
-        input: '/tmp/video.mp4',
-        output: '/tmp/output.gif',
-        width: 640,
-        fps: 15,
-        quality: GifQuality.MEDIUM
+  describe('createPreview', () => {
+    it('should export with the PREVIEW preset and then restore the original settings', async () => {
+      const custom = new GifExporter({ fps: 24, width: 1000, colors: 200, dither: DitherMode.SIERRA2 });
+      const seen = {};
+      const exportSpy = vi.spyOn(custom, 'export').mockImplementation(async () => {
+        Object.assign(seen, { fps: custom.fps, width: custom.width, colors: custom.colors, dither: custom.dither });
+        return { path: '/tmp/preview.gif' };
       });
 
-      expect(cmd).toContain('-i');
-      expect(cmd).toContain('/tmp/video.mp4');
-      expect(cmd).toContain('palettegen');
-      expect(cmd).toContain('paletteuse');
+      const result = await custom.createPreview('/tmp/in.mp4', '/tmp/preview.gif');
+
+      expect(exportSpy).toHaveBeenCalledWith('/tmp/in.mp4', '/tmp/preview.gif');
+      expect(result).toEqual({ path: '/tmp/preview.gif' });
+      expect(seen).toEqual(GifQuality.PREVIEW);
+      expect(custom).toMatchObject({ fps: 24, width: 1000, colors: 200, dither: DitherMode.SIERRA2 });
     });
 
-    it('should include time range if specified', () => {
-      const cmd = exporter.buildFFmpegCommand({
-        input: '/tmp/video.mp4',
-        output: '/tmp/output.gif',
-        startTime: 5,
-        endTime: 15
-      });
+    it('should restore the original settings when the export fails', async () => {
+      const custom = new GifExporter({ fps: 24, width: 1000 });
+      vi.spyOn(custom, 'export').mockRejectedValue(new Error('ffmpeg failed'));
 
-      expect(cmd).toContain('-ss');
-      expect(cmd).toContain('-to');
+      await expect(custom.createPreview('/tmp/in.mp4', '/tmp/p.gif')).rejects.toThrow('ffmpeg failed');
+      expect(custom).toMatchObject({ fps: 24, width: 1000 });
     });
   });
+});
 
-  describe('getLoopFlag', () => {
-    it('should return 0 for infinite loop', () => {
-      exporter.options.loop = true;
-      expect(exporter.getLoopFlag()).toBe(0);
-    });
-
-    it('should return -1 for no loop', () => {
-      exporter.options.loop = false;
-      expect(exporter.getLoopFlag()).toBe(-1);
-    });
-
-    it('should return specific count', () => {
-      exporter.options.loop = 3;
-      expect(exporter.getLoopFlag()).toBe(3);
-    });
+describe('estimateGifSize', () => {
+  it('should scale with duration, resolution and fps', () => {
+    const base = estimateGifSize(1, 100, 100, 10, 256);
+    // 100 * 100 * 10 px/s * 1s * 0.1
+    expect(base.bytes).toBe(10000);
+    expect(estimateGifSize(2, 100, 100, 10, 256).bytes).toBe(20000);
+    expect(estimateGifSize(1, 200, 100, 10, 256).bytes).toBe(20000);
+    expect(estimateGifSize(1, 100, 100, 20, 256).bytes).toBe(20000);
   });
 
-  describe('export', () => {
-    it('should have export method', () => {
-      expect(typeof exporter.export).toBe('function');
-    });
+  it('should compress smaller palettes harder', () => {
+    const at = colors => estimateGifSize(1, 100, 100, 10, colors).bytes;
+    expect(at(128)).toBe(5000);
+    expect(at(192)).toBe(7000);
+    expect(at(256)).toBe(10000);
   });
 
-  describe('estimateFileSize', () => {
-    it('should estimate output file size', () => {
-      const estimate = exporter.estimateFileSize({
-        width: 640,
-        height: 360,
-        fps: 15,
-        duration: 5,
-        quality: GifQuality.MEDIUM
-      });
+  it('should report consistent byte, kb and mb figures', () => {
+    const size = estimateGifSize(10, 640, 360, 15, 256);
 
-      expect(typeof estimate).toBe('number');
-      expect(estimate).toBeGreaterThan(0);
-    });
-
-    it('should return larger estimate for high quality', () => {
-      const highEstimate = exporter.estimateFileSize({
-        width: 640,
-        height: 360,
-        fps: 15,
-        duration: 5,
-        quality: GifQuality.HIGH
-      });
-
-      const lowEstimate = exporter.estimateFileSize({
-        width: 640,
-        height: 360,
-        fps: 15,
-        duration: 5,
-        quality: GifQuality.LOW
-      });
-
-      expect(highEstimate).toBeGreaterThan(lowEstimate);
-    });
-  });
-
-  describe('validateInput', () => {
-    it('should validate input parameters', () => {
-      expect(() => exporter.validateInput({
-        width: 640,
-        fps: 15
-      })).not.toThrow();
-    });
-
-    it('should throw for invalid width', () => {
-      expect(() => exporter.validateInput({
-        width: -1,
-        fps: 15
-      })).toThrow();
-    });
-
-    it('should throw for invalid fps', () => {
-      expect(() => exporter.validateInput({
-        width: 640,
-        fps: 0
-      })).toThrow();
-    });
-
-    it('should throw for fps above limit', () => {
-      expect(() => exporter.validateInput({
-        width: 640,
-        fps: 60 // too high for GIF
-      })).toThrow();
-    });
+    expect(size.kb).toBe(Math.round(size.bytes / 1024));
+    expect(size.mb).toBe((size.bytes / (1024 * 1024)).toFixed(2));
   });
 });

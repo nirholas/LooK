@@ -34,7 +34,7 @@ export const ThumbnailStyle = {
 /**
  * Frame quality metrics
  */
-class FrameAnalyzer {
+export class FrameAnalyzer {
   /**
    * Analyze frame for quality metrics
    */
@@ -294,7 +294,9 @@ export class ThumbnailGenerator {
     }
 
     // Cleanup temp frame
-    try { await unlink(framePath); } catch {}
+    try { await unlink(framePath); } catch {
+      // cleanup is best effort; a temp file that is already gone or locked must not fail the run
+    }
 
     console.log(`  ✓ Thumbnail saved: ${outputPath}`);
     return outputPath;
@@ -434,7 +436,9 @@ export class ThumbnailGenerator {
           top: 40,
           left: this.outputWidth - 160
         });
-      } catch {}
+      } catch {
+        // a logo that cannot be read or resized is skipped; the thumbnail is still produced without it
+      }
     }
 
     return image.composite(overlays);

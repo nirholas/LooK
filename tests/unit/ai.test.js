@@ -3,18 +3,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 // Mock OpenAI before importing the module
 vi.mock('openai', () => {
   return {
-    default: vi.fn().mockImplementation(() => ({
-      chat: {
-        completions: {
-          create: vi.fn()
-        }
-      },
-      audio: {
-        speech: {
-          create: vi.fn()
-        }
-      }
-    }))
+    // vitest 4 requires a constructable implementation (function or class) for `new OpenAI()`
+    default: vi.fn().mockImplementation(function () {
+      return {
+        chat: { completions: { create: vi.fn() } },
+        audio: { speech: { create: vi.fn() } }
+      };
+    })
   };
 });
 
@@ -47,8 +42,8 @@ vi.mock('fs', () => ({
 describe('AI Module', () => {
   beforeEach(() => {
     vi.resetModules();
-    process.env.OPENAI_API_KEY = 'test-api-key';
-    process.env.GROQ_API_KEY = 'test-groq-key';
+    process.env.OPENAI_API_KEY = 'sk-test-0123456789abcdefghij';
+    process.env.GROQ_API_KEY = 'gsk-test-0123456789abcdefghij';
   });
 
   afterEach(() => {
@@ -110,10 +105,12 @@ describe('AI Module', () => {
         }]
       });
       
-      OpenAI.mockImplementation(() => ({
-        chat: { completions: { create: mockCreate } },
-        audio: { speech: { create: vi.fn() } }
-      }));
+      OpenAI.mockImplementation(function () {
+        return {
+          chat: { completions: { create: mockCreate } },
+          audio: { speech: { create: vi.fn() } }
+        };
+      });
 
       const { analyzeWebsite } = await import('../../src/v2/ai.js');
       
@@ -134,10 +131,12 @@ describe('AI Module', () => {
         }]
       });
       
-      OpenAI.mockImplementation(() => ({
-        chat: { completions: { create: mockCreate } },
-        audio: { speech: { create: vi.fn() } }
-      }));
+      OpenAI.mockImplementation(function () {
+        return {
+          chat: { completions: { create: mockCreate } },
+          audio: { speech: { create: vi.fn() } }
+        };
+      });
 
       const { analyzeWebsite } = await import('../../src/v2/ai.js');
       
@@ -157,10 +156,12 @@ describe('AI Module', () => {
         });
       });
       
-      OpenAI.mockImplementation(() => ({
-        chat: { completions: { create: mockCreate } },
-        audio: { speech: { create: vi.fn() } }
-      }));
+      OpenAI.mockImplementation(function () {
+        return {
+          chat: { completions: { create: mockCreate } },
+          audio: { speech: { create: vi.fn() } }
+        };
+      });
 
       const { analyzeWebsite } = await import('../../src/v2/ai.js');
       
@@ -190,10 +191,12 @@ describe('AI Module', () => {
         });
       });
       
-      OpenAI.mockImplementation(() => ({
-        chat: { completions: { create: mockCreate } },
-        audio: { speech: { create: vi.fn() } }
-      }));
+      OpenAI.mockImplementation(function () {
+        return {
+          chat: { completions: { create: mockCreate } },
+          audio: { speech: { create: vi.fn() } }
+        };
+      });
 
       const { generateScript } = await import('../../src/v2/ai.js');
       
@@ -222,10 +225,12 @@ describe('AI Module', () => {
         });
       });
       
-      OpenAI.mockImplementation(() => ({
-        chat: { completions: { create: mockCreate } },
-        audio: { speech: { create: vi.fn() } }
-      }));
+      OpenAI.mockImplementation(function () {
+        return {
+          chat: { completions: { create: mockCreate } },
+          audio: { speech: { create: vi.fn() } }
+        };
+      });
 
       const { generateScript } = await import('../../src/v2/ai.js');
       
@@ -245,10 +250,12 @@ describe('AI Module', () => {
         });
       });
       
-      OpenAI.mockImplementation(() => ({
-        chat: { completions: { create: mockCreate } },
-        audio: { speech: { create: vi.fn() } }
-      }));
+      OpenAI.mockImplementation(function () {
+        return {
+          chat: { completions: { create: mockCreate } },
+          audio: { speech: { create: vi.fn() } }
+        };
+      });
 
       const { generateScript } = await import('../../src/v2/ai.js');
       
@@ -269,10 +276,12 @@ describe('AI Module', () => {
         });
       });
       
-      OpenAI.mockImplementation(() => ({
-        chat: { completions: { create: vi.fn() } },
-        audio: { speech: { create: mockCreate } }
-      }));
+      OpenAI.mockImplementation(function () {
+        return {
+          chat: { completions: { create: vi.fn() } },
+          audio: { speech: { create: mockCreate } }
+        };
+      });
 
       const { generateVoiceover } = await import('../../src/v2/ai.js');
       
@@ -288,10 +297,12 @@ describe('AI Module', () => {
         arrayBuffer: () => Promise.resolve(new ArrayBuffer(100))
       });
       
-      OpenAI.mockImplementation(() => ({
-        chat: { completions: { create: vi.fn() } },
-        audio: { speech: { create: mockCreate } }
-      }));
+      OpenAI.mockImplementation(function () {
+        return {
+          chat: { completions: { create: vi.fn() } },
+          audio: { speech: { create: mockCreate } }
+        };
+      });
 
       const { generateVoiceover } = await import('../../src/v2/ai.js');
       
@@ -346,6 +357,34 @@ describe('AI Module', () => {
       const hoverAction = actions.find(a => a.type === 'hover');
       
       expect(hoverAction).toBeDefined();
+    });
+  });
+
+  describe('API key validation', () => {
+    // withRetry backs off between attempts; fake timers keep the suite fast without changing the contract.
+    async function rejection(promise) {
+      const settled = promise.then(() => null, (error) => error);
+      await vi.runAllTimersAsync();
+      return settled;
+    }
+
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it('should reject placeholder and too-short OpenAI keys', async () => {
+      const { generateVoiceover } = await import('../../src/v2/ai.js');
+      for (const key of ['sk-...', 'your-key-here-0123456789', 'short']) {
+        process.env.OPENAI_API_KEY = key;
+        const error = await rejection(generateVoiceover('hello', { outputPath: '/tmp/look-ai-key-test.mp3' }));
+        expect(error?.message).toMatch(/Invalid OPENAI_API_KEY/);
+      }
+    });
+
+    it('should report a missing OpenAI key', async () => {
+      delete process.env.OPENAI_API_KEY;
+      const { generateVoiceover } = await import('../../src/v2/ai.js');
+      const error = await rejection(generateVoiceover('hello', { outputPath: '/tmp/look-ai-key-test.mp3' }));
+      expect(error?.message).toMatch(/OPENAI_API_KEY environment variable is required/);
     });
   });
 });
