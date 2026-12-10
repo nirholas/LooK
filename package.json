@@ -83,7 +83,7 @@
   },
   "homepage": "https://github.com/nirholas/LooK#readme",
   "engines": {
-    "node": ">=22.19.0"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "files": [
     "bin/",
