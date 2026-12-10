@@ -93,14 +93,14 @@ npm install sharp
 
 **Error:**
 ```
-Error: Node.js 18+ is required
+Error: Node.js 22.20+ is required
 ```
 
 **Solution:**
 ```bash
 # Using nvm
-nvm install 18
-nvm use 18
+nvm install 22
+nvm use 22
 
 # Verify
 node --version

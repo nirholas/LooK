@@ -5,13 +5,13 @@ AI-powered product demo video generator - one command, professional results
 ## Example 1
 
 ```bash
-npx look-demo quick https://your-app.com
+node bin/repovideo.js quick https://your-app.com
 ```
 
 ## Example 2
 
 ```bash
-npm install -g look-demo
+git clone https://github.com/nirholas/LooK.git && cd LooK && npm install && npx playwright install chromium && npm link
 ```
 
 ## Example 3

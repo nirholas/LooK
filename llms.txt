@@ -1,9 +1,16 @@
 # LooK
 
-> LooK
+> LooK is a Node.js CLI and web editor that turns a website URL into a product demo video: it records the site in Playwright with cursor animation and smart zoom, has a vision model write the script, adds AI voiceover, and exports with FFmpeg.
 
-## Links
+## Docs
 
-- Repository: https://github.com/nirholas/LooK
-- Author: https://github.com/nirholas
-- Full documentation: https://raw.githubusercontent.com/nirholas/LooK/main/llms-full.txt
+- [README](https://github.com/nirholas/LooK#readme): install from a clone (the `look-demo` package on npm is a different project), requirements, commands, FAQ
+- [CLI reference](https://github.com/nirholas/LooK/blob/main/docs/CLI_REFERENCE.md): every command and flag
+- [Documentation site](https://look-docs.modelcontextprotocol.name/): MkDocs site built from the docs folder
+- [Hosted web editor](https://look.modelcontextprotocol.name/): the `look serve` UI
+
+## Source
+
+- [Repository](https://github.com/nirholas/LooK)
+- [AGENTS.md](https://github.com/nirholas/LooK/blob/main/AGENTS.md): build, test and layout for coding agents
+- [LICENSE](https://github.com/nirholas/LooK/blob/main/LICENSE): all rights reserved

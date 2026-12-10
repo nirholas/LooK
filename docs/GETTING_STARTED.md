@@ -6,15 +6,15 @@ Welcome to LooK! This guide will walk you through creating your first profession
 
 Before you begin, make sure you have the following installed:
 
-### 1. Node.js 18+
+### 1. Node.js 22.20+ or 24.5+
 
 ```bash
 # Check your version
-node --version  # Should be 18.0.0 or higher
+node --version  # Should be 22.20.0 or higher (or 24.5.0+)
 
 # Install via nvm (recommended)
-nvm install 18
-nvm use 18
+nvm install 22
+nvm use 22
 ```
 
 ### 2. FFmpeg
@@ -63,13 +63,13 @@ Get your API key at [platform.openai.com](https://platform.openai.com/api-keys).
 Install LooK globally:
 
 ```bash
-npm install -g look-demo
+git clone https://github.com/nirholas/LooK.git && cd LooK && npm install && npx playwright install chromium && npm link
 ```
 
 Verify installation:
 
 ```bash
-look --version  # Should show 2.0.0
+look --version  # Prints the version from package.json
 ```
 
 ## Your First Demo

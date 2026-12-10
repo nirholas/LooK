@@ -4,8 +4,16 @@ AI-powered product demo video generator - one command, professional results
 
 ## Install
 
+Clone the repository first (the `look-demo` package on npm is a different project):
+
 ```bash
-npx look-demo quick https://your-app.com
+git clone https://github.com/nirholas/LooK.git && cd LooK && npm install && npx playwright install chromium
+```
+
+Then run:
+
+```bash
+node bin/repovideo.js quick https://your-app.com
 ```
 
 ## Verify the install

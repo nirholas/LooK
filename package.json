@@ -1,7 +1,7 @@
 {
   "name": "look-demo",
   "version": "2.1.2",
-  "description": "AI-powered product demo video generator - one command, professional results",
+  "description": "CLI and web editor that turns a website URL into a product demo video with cursor tracking, smart zoom and AI voiceover",
   "bin": {
     "look": "./bin/repovideo.js",
     "repovideo": "./bin/repovideo.js"
@@ -39,7 +39,13 @@
     "cursor-tracking",
     "automation",
     "marketing",
-    "saas"
+    "saas",
+    "cli",
+    "playwright",
+    "ffmpeg",
+    "text-to-speech",
+    "openai",
+    "video-generation"
   ],
   "author": "nichbot",
   "license": "SEE LICENSE IN LICENSE",
@@ -81,7 +87,7 @@
   "bugs": {
     "url": "https://github.com/nirholas/LooK/issues"
   },
-  "homepage": "https://github.com/nirholas/LooK#readme",
+  "homepage": "https://look.modelcontextprotocol.name",
   "engines": {
     "node": "^22.20.0 || >=24.5.0"
   },

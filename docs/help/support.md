@@ -87,7 +87,7 @@ See the [Contributing Guide](../contributing.md) for how to get started.
 
 ## Commercial Support
 
-LooK is open source and community-supported. For commercial support inquiries, open an issue with the `commercial` label.
+LooK's source is public and support is community-based. For commercial support inquiries, open an issue with the `commercial` label.
 
 ## Stay Updated
 

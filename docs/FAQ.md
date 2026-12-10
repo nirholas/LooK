@@ -8,7 +8,7 @@ LooK is an AI-powered tool that automatically generates professional product dem
 
 ### How much does it cost?
 
-LooK itself is free and open source. However, it uses OpenAI's API for AI features:
+LooK's source is public on GitHub under an all-rights-reserved [LICENSE](../LICENSE). Running it costs OpenAI API fees for the AI features:
 - **GPT-4 Vision** - For analyzing your website (~$0.01-0.03 per analysis)
 - **TTS** - For voiceover generation (~$0.015 per 1K characters)
 

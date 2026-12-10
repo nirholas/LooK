@@ -1,11 +1,7 @@
-# L👀K
+# LooK
 
-[![npm version](https://img.shields.io/npm/v/look-demo.svg)](https://www.npmjs.com/package/look-demo) 
-[![Node.js](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
+LooK is a Node.js CLI and web editor that turns a website URL into a product demo video. It records the site in Playwright with cursor animation and smart zoom, has an OpenAI vision model write the script, adds an AI voiceover, and exports the video with FFmpeg. Live editor: https://look.modelcontextprotocol.name
 
-**One command. Professional product demo videos.**
-
-Turn any website into a polished demo video with AI-generated voiceover. No editing required.
 
 <p align="center">
   <img src="./docs/assets/logo.svg" alt="LooK" width="128">
@@ -14,10 +10,13 @@ Turn any website into a polished demo video with AI-generated voiceover. No edit
 </p>
 
 ```bash
-npx look-demo quick https://your-app.com
+git clone https://github.com/nirholas/LooK.git && cd LooK
+npm install && npx playwright install chromium
+export OPENAI_API_KEY=sk-...
+node bin/repovideo.js quick https://your-app.com
 ```
 
-That's it. You get a professional demo video in minutes.
+The result is `demo.mp4` in the current directory. FFmpeg must be on your PATH (see [Installation](#installation)).
 
 ## 📚 Documentation
 
@@ -43,21 +42,29 @@ That's it. You get a professional demo video in minutes.
 ## What It Does
 
 1. **Records** your site with smooth cursor animations
-2. **Analyzes** the UI using GPT-4 Vision
+2. **Analyzes** the UI with an OpenAI vision model (`gpt-4o`)
 3. **Writes** a compelling voiceover script  
 4. **Narrates** with natural AI voice
 5. **Exports** a polished video ready for YouTube, Twitter, etc.
 
 ## Installation
 
+LooK is installed from a clone of this repository. The `look-demo` name on npm is a different, unrelated package, so do not run `npm install -g look-demo` or `npx look-demo`.
+
 ```bash
-npm install -g look-demo
+git clone https://github.com/nirholas/LooK.git
+cd LooK
+npm install
+npx playwright install chromium
+npm link          # optional: puts the `look` and `repovideo` commands on your PATH
 ```
 
 **Requirements:**
-- Node.js 22.19+ (required by WebdriverIO 10)
+- Node.js 22.20+ or 24.5+ (the `engines` field in `package.json`; WebdriverIO 10 requires it)
 - FFmpeg: `brew install ffmpeg` (Mac) or `apt install ffmpeg` (Linux)
 - OpenAI API key: `export OPENAI_API_KEY=sk-...`
+
+Without `npm link`, replace `look` in the examples below with `node bin/repovideo.js`.
 
 ## Quick Start
 
@@ -115,7 +122,7 @@ look walkthrough https://your-app.com --focus technical
 
 - **🎬 Smart Zoom** - Camera follows cursor with smooth, professional movement
 - **🖱️ Cursor Effects** - Beautiful cursor with click ripple animations
-- **🤖 AI Vision** - GPT-4V understands your UI and writes the script
+- **🤖 AI Vision** - an OpenAI vision model understands your UI and writes the script
 - **🗣️ AI Voice** - Natural voiceover with OpenAI TTS
 - **📹 60fps Recording** - Silky smooth browser capture
 - **🎨 Pro Polish** - Color grading, vignette, motion blur
@@ -168,7 +175,7 @@ You can configure API keys in two ways:
 1. **Environment variables** (CLI): `export OPENAI_API_KEY=sk-...`
 2. **Web UI Settings**: Click ⚙️ Settings → API Keys → Enter your keys
 
-See [Web Editor Guide](./docs/WEB_EDITOR.md) for full documentation.
+See [Web Editor Guide](./docs/WEB_EDITOR.md) for full documentation. A hosted copy of the editor runs at https://look.modelcontextprotocol.name.
 
 ## Options
 
@@ -224,9 +231,6 @@ look demo https://myapp.com --zoom-mode follow --zoom-intensity 0.8
 # Subtle, professional look
 look demo https://myapp.com --zoom-mode basic --max-zoom 1.3
 
-# Intelligent demo with AI orchestration
-look demo https://myapp.com --intelligent --story-arc problem-solution
-
 # Export as GIF for README
 look gif video.mp4 --width 480 --fps 12 -o demo.gif
 
@@ -234,13 +238,13 @@ look gif video.mp4 --width 480 --fps 12 -o demo.gif
 look thumbnail video.mp4 --auto --preset youtube -o thumb.png
 
 # Add animated captions
-look captions video.mp4 --style karaoke --apply output.mp4
+look captions video.mp4 --style karaoke --apply video.mp4   # writes captions.srt and video-captioned.mp4 (needs OPENAI_API_KEY for transcription)
 
 # Add lower third overlay
 look overlay video.mp4 --lower-third "John Smith:CEO" -o output.mp4
 
 # Batch process multiple sites
-look batch --config demos.yaml --concurrency 2
+look batch demos.yaml --concurrency 2   # demos.yaml needs a top-level `jobs:` list with a url per job
 ```
 
 ## 📱 Mobile App Recording
@@ -284,7 +288,7 @@ See [Mobile Setup Guide](./docs/MOBILE_SETUP.md) for full documentation and iOS 
 ## How It Works
 
 ```
-URL → Screenshot → GPT-4V Analysis → Script → Record Browser → 
+URL → Screenshot → Vision analysis → Script → Record Browser → 
     → Add Cursor → Apply Zoom → Add Click Effects → 
     → Color Grade → Generate Voice → Combine → Export
 ```
@@ -313,6 +317,40 @@ export OPENAI_API_KEY=sk-your-key-here
 ### Cursor not visible
 - Check cursor style: `--cursor default`
 - Increase size: `--cursor-size 32`
+
+## FAQ
+
+### How do I install LooK?
+
+Clone this repository, run `npm install` and `npx playwright install chromium`, then run `node bin/repovideo.js quick <url>`, or `npm link` to get the `look` command. The package named `look-demo` on npm is a different project, so `npm install -g look-demo` does not install this tool.
+
+### What do I need installed to run it?
+
+Node.js 22.20+ (or 24.5+), FFmpeg on your PATH, Playwright's Chromium, and an `OPENAI_API_KEY`. `GROQ_API_KEY` is optional and is used for some AI steps when set; LooK falls back to OpenAI when it is not.
+
+### How much does a demo cost?
+
+LooK calls OpenAI for page analysis (`gpt-4o`), script writing (`gpt-4o-mini`) and voiceover (`tts-1`). [docs/FAQ.md](./docs/FAQ.md) estimates roughly $0.05 to $0.10 in API fees for a typical 30 second demo. Check OpenAI's current pricing, as that figure is an estimate.
+
+### Can I make a video without a voiceover or an API key?
+
+Use `--skip-voice` to skip the voiceover and `--skip-analysis` to skip the AI analysis (the latter also means no voiceover). `look live <url> --no-auto` records with manual control only.
+
+### Which output formats and sizes are supported?
+
+`look demo` has export presets `youtube`, `twitter`, `instagram`, `tiktok` and `gif`. `look gif` converts an existing video to a palette-optimized GIF, and `look thumbnail` makes YouTube, Twitter, LinkedIn or Instagram sized thumbnails.
+
+### Can it record a mobile app?
+
+Android: `look mobile-start` runs an emulator and Appium in Docker, then `look mobile ./your-app.apk` records it. iOS is covered in the [Mobile Setup guide](./docs/MOBILE_SETUP.md).
+
+### Can I generate many demos at once, or run it in CI?
+
+`look batch demos.yaml` processes a list of jobs with `--concurrency`, `--resume` and `--report`. The CLI is a normal Node process, so it runs in any CI that has FFmpeg and Playwright's Chromium.
+
+### Is LooK open source?
+
+The source is public, but the [LICENSE](./LICENSE) is "all rights reserved": use, copying and distribution need written permission from the copyright owner.
 
 ## License
 

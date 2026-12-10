@@ -38,7 +38,7 @@ Before installing LooK, ensure you have:
 
 | Requirement | Version | Notes |
 |-------------|---------|-------|
-| Node.js | 18+ | [Download](https://nodejs.org/) |
+| Node.js | 22.20+ or 24.5+ | [Download](https://nodejs.org/) |
 | FFmpeg | Latest | Video processing |
 | OpenAI API Key | - | For AI features |
 
@@ -48,7 +48,7 @@ If you want to get started immediately:
 
 ```bash
 # Install LooK
-npm install -g look-demo
+git clone https://github.com/nirholas/LooK.git && cd LooK && npm install && npx playwright install chromium && npm link
 
 # Set your API key
 export OPENAI_API_KEY=sk-your-key-here

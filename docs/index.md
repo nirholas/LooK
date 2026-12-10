@@ -20,7 +20,7 @@ Turn any website into a polished demo video with AI-generated voiceover. No edit
 LooK is an AI-powered tool that automatically generates professional product demo videos from any website. It captures your site, analyzes the UI with GPT-4 Vision, writes a compelling script, adds smooth cursor animations, and produces a polished video with AI voiceover.
 
 ```bash
-npx look-demo quick https://your-app.com
+node bin/repovideo.js quick https://your-app.com
 ```
 
 That's it. You get a professional demo video in minutes.
@@ -128,14 +128,14 @@ graph LR
 
 ## Requirements
 
-- **Node.js 18+**
+- **Node.js 22.20+ or 24.5+**
 - **FFmpeg** - `brew install ffmpeg` (Mac) or `apt install ffmpeg` (Linux)
 - **OpenAI API Key** - For AI features ([Get one here](https://platform.openai.com/api-keys))
 
 ## Installation
 
 ```bash
-npm install -g look-demo
+git clone https://github.com/nirholas/LooK.git && cd LooK && npm install && npx playwright install chromium && npm link
 ```
 
 [Continue to Getting Started →](getting-started/index.md){ .md-button }
@@ -150,4 +150,4 @@ npm install -g look-demo
 
 ## License
 
-LooK is [MIT licensed](https://github.com/nirholas/LooK/blob/main/LICENSE).
+LooK's source is public, but the [LICENSE](https://github.com/nirholas/LooK/blob/main/LICENSE) is all rights reserved: use, copying and distribution need written permission from the copyright owner.

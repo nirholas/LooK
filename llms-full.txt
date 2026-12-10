@@ -1,18 +1,45 @@
 # LooK
 
-> LooK
+> LooK is a Node.js CLI and web editor that turns a website URL into a product demo video: it records the site in Playwright with cursor animation and smart zoom, has a vision model write the script, adds AI voiceover, and exports with FFmpeg.
 
-## Overview
+## Install
 
-LooK is an open-source project by nirholas. LooK
+The `look-demo` package on npm is a different project. Install from a clone:
 
-## Repository
+    git clone https://github.com/nirholas/LooK.git && cd LooK
+    npm install && npx playwright install chromium
+    npm link    # optional, adds the `look` and `repovideo` commands
 
-- URL: https://github.com/nirholas/LooK
-- Language: JavaScript
-- License: MIT
-- Author: nirholas
+Requirements: Node.js 22.20+ or 24.5+, FFmpeg on PATH, and OPENAI_API_KEY (GROQ_API_KEY is optional).
 
-## Contributing
+## Commands
 
-Contributions are welcome. See CONTRIBUTING.md for guidelines.
+    look quick <url>                 demo with smart defaults, writes ./demo.mp4
+    look demo <url> [options]        full control: voice, style, preset, zoom, cursor, click effects
+    look walkthrough <url>           multi-page tour of a site
+    look live <url>                  live recording with preview
+    look batch <config.yaml>         many demos from a jobs list
+    look serve                       web editor on port 3847
+    look gif | thumbnail | overlay | captions   post-processing for an existing video
+    look mobile <app>                Android and iOS app demos (Appium, Docker emulator)
+
+Pipeline: URL, screenshot, vision analysis (gpt-4o), script (gpt-4o-mini), browser recording, cursor and zoom, voiceover (tts-1), FFmpeg export.
+
+## Layout
+
+- bin/repovideo.js: CLI entry point
+- src/v2/: pipeline modules (recorder, zoom, cursor, captions, batch, server)
+- src/auth, src/billing, src/db: accounts, Stripe billing and SQLite for the hosted server
+- ui/: web editor (Vite), built into ui/dist and served by `look serve`
+- docs/: MkDocs documentation
+- tests/: Vitest unit and integration tests (`npm test`)
+
+## License
+
+All rights reserved. See LICENSE.
+
+## Links
+
+- Repository: https://github.com/nirholas/LooK
+- Hosted editor: https://look.modelcontextprotocol.name
+- Docs: https://look-docs.modelcontextprotocol.name

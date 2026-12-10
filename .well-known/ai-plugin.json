@@ -2,8 +2,8 @@
     "schema_version": "v1",
     "name_for_human": "LooK",
     "name_for_model": "look",
-    "description_for_human": "LooK",
-    "description_for_model": "LooK",
+    "description_for_human": "Turns a website URL into a product demo video with cursor tracking, smart zoom and AI voiceover.",
+    "description_for_model": "LooK is a CLI and web editor, not a hosted API. Install it from https://github.com/nirholas/LooK and run `look quick <url>` to record a website and export a demo video.",
     "auth": {
         "type": "none"
     },

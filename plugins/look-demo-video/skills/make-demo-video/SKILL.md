@@ -5,7 +5,7 @@ description: Generate a product demo video of a website with AI-written script a
 
 # LooK demo videos
 
-LooK drives Playwright against a URL, uses a vision model to write a script, adds TTS voiceover, cursor tracking and zoom, and exports with FFmpeg. Bins: `look` and `repovideo` (both `bin/repovideo.js`). The package manifest is `look-demo` v2.1.2; the README says `npm install -g look-demo`, so run `look --version` to confirm what you installed. From a clone use:
+LooK drives Playwright against a URL, uses a vision model to write a script, adds TTS voiceover, cursor tracking and zoom, and exports with FFmpeg. Bins: `look` and `repovideo` (both `bin/repovideo.js`). The package manifest is `look-demo` v2.1.2, but the `look-demo` name on npm is a different project, so install LooK from a clone of https://github.com/nirholas/LooK (`npm link` puts `look` on PATH) and run `look --version` to confirm. From a clone use:
 
 ```bash
 npm install && node bin/repovideo.js quick https://example.com

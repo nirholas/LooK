@@ -5,20 +5,20 @@ This guide covers installing LooK and all required dependencies.
 ## Quick Install
 
 ```bash
-npm install -g look-demo
+git clone https://github.com/nirholas/LooK.git && cd LooK && npm install && npx playwright install chromium && npm link
 ```
 
 Verify the installation:
 
 ```bash
-look --version  # Should show 2.0.0
+look --version  # Prints the version from package.json
 ```
 
 ## System Requirements
 
-### Node.js 18+
+### Node.js 22.20+ or 24.5+
 
-LooK requires Node.js 18 or higher.
+LooK requires Node.js 22.20 or higher (or 24.5+), as declared in the `engines` field of package.json.
 
 === "macOS"
 
@@ -27,8 +27,8 @@ LooK requires Node.js 18 or higher.
     brew install node
 
     # Using nvm (recommended)
-    nvm install 18
-    nvm use 18
+    nvm install 22
+    nvm use 22
     ```
 
 === "Linux"
@@ -36,8 +36,8 @@ LooK requires Node.js 18 or higher.
     ```bash
     # Using nvm (recommended)
     curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-    nvm install 18
-    nvm use 18
+    nvm install 22
+    nvm use 22
 
     # Or using apt (Ubuntu/Debian)
     curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -

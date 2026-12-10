@@ -949,7 +949,7 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
-MIT - see [LICENSE](LICENSE)
+All rights reserved - see [LICENSE](LICENSE)
 ```
 
 ### 3.2 Create API Documentation
