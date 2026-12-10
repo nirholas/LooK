@@ -9,9 +9,50 @@ import bcrypt from 'bcryptjs';
 import { User, Session, ApiKey, PlanLimits, UsageLog } from '../db/index.js';
 
 // Environment config
-const JWT_SECRET = process.env.JWT_SECRET || 'look-dev-secret-change-in-production';
+const JWT_ALGORITHM = 'HS256';
+const JWT_SECRET_MIN_LENGTH = 32;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 const BCRYPT_ROUNDS = 12;
+
+/**
+ * Resolve the JWT signing secret from an environment object.
+ *
+ * There is no built-in default: a published fallback secret would let anyone
+ * mint valid tokens for any account. A configured secret must be at least
+ * 32 characters (256 bits for HS256). With nothing configured, production
+ * refuses to start and every other environment gets a random per-process
+ * secret, so tokens simply stop verifying after a restart.
+ */
+export function resolveJwtSecret(env = process.env) {
+  const configured = env.JWT_SECRET;
+  if (configured) {
+    if (configured.length < JWT_SECRET_MIN_LENGTH) {
+      throw new Error(`JWT_SECRET must be at least ${JWT_SECRET_MIN_LENGTH} characters. Generate one with: openssl rand -hex 32`);
+    }
+    return configured;
+  }
+  if (env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET is required in production. Generate one with: openssl rand -hex 32');
+  }
+  return randomBytes(32).toString('hex');
+}
+
+let cachedJwtSecret;
+
+/**
+ * The JWT secret for this process, resolved once. Call it at startup so a
+ * missing production secret fails the boot instead of the first login.
+ */
+export function getJwtSecret() {
+  if (!cachedJwtSecret) {
+    const generated = !process.env.JWT_SECRET;
+    cachedJwtSecret = resolveJwtSecret(process.env);
+    if (generated) {
+      console.warn('JWT_SECRET is not set: using a random secret for this process. Sessions will not survive a restart.');
+    }
+  }
+  return cachedJwtSecret;
+}
 
 /**
  * Hash a password
@@ -37,8 +78,8 @@ export function generateToken(user) {
       email: user.email,
       plan: user.plan
     },
-    JWT_SECRET,
-    { expiresIn: JWT_EXPIRES_IN }
+    getJwtSecret(),
+    { expiresIn: JWT_EXPIRES_IN, algorithm: JWT_ALGORITHM }
   );
 }
 
@@ -46,8 +87,9 @@ export function generateToken(user) {
  * Verify a JWT token
  */
 export function verifyToken(token) {
+  const secret = getJwtSecret();
   try {
-    return jwt.verify(token, JWT_SECRET);
+    return jwt.verify(token, secret, { algorithms: [JWT_ALGORITHM] });
   } catch (err) {
     return null;
   }

@@ -4,6 +4,8 @@
  * Common utilities used across multiple modules to avoid code duplication.
  */
 
+import { randomInt } from 'crypto';
+
 /**
  * Escape special XML/HTML characters in text
  * @param {string} text - Text to escape
@@ -129,7 +131,7 @@ export function generateId(length = 8) {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
   let result = '';
   for (let i = 0; i < length; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
+    result += chars.charAt(randomInt(chars.length));
   }
   return result;
 }

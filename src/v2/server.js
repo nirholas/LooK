@@ -39,12 +39,13 @@ import {
 } from './templates.js';
 
 // Auth and billing (lazy loaded to avoid startup errors if deps not installed)
-let authRoutes, billingRoutes, initDatabase;
+let authRoutes, billingRoutes, initDatabase, getJwtSecret;
 try {
   authRoutes = (await import('../auth/routes.js')).default;
   billingRoutes = (await import('../billing/stripe.js')).default;
   const db = await import('../db/index.js');
   initDatabase = db.initDatabase;
+  getJwtSecret = (await import('../auth/middleware.js')).getJwtSecret;
 } catch (err) {
   log.warn('Auth/billing modules not loaded:', err.message);
 }
@@ -97,6 +98,11 @@ function sendToClient(ws, type, data) {
 export async function startServer(options = {}) {
   log.info('Starting server', { options });
   
+  // Fail the boot, not the first login, when the JWT secret is missing or weak
+  if (getJwtSecret) {
+    getJwtSecret();
+  }
+
   // Validate environment configuration
   try {
     validateEnvironment();
