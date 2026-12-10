@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { spawn } from 'child_process';
 import { join } from 'path';
+import { readFileSync } from 'fs';
 
 /**
  * Integration tests for CLI commands
@@ -44,10 +45,11 @@ function runCli(args, options = {}) {
 
 describe('CLI Integration', () => {
   describe('--version', () => {
-    it('should display version number', async () => {
-      const { stdout, code } = await runCli(['--version']);
+    it('should display the version declared in package.json', async () => {
+      const { version } = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8'));
+      const { stdout } = await runCli(['--version']);
       
-      expect(stdout).toContain('2.0.0');
+      expect(stdout.trim()).toBe(version);
     });
   });
 

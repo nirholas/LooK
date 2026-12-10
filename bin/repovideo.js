@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 import { program } from 'commander';
 import chalk from 'chalk';
+import { readFileSync } from 'fs';
+
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 // NOTE: Heavy imports are done dynamically in each command action
 // to avoid loading unnecessary modules and to prevent startup failures
@@ -8,7 +11,7 @@ import chalk from 'chalk';
 
 const banner = `
 ╔═══════════════════════════════════════╗
-║  🎬 LooK v2.0 - AI Demo Videos        ║
+║  🎬 LooK - AI Demo Videos             ║
 ║  One command. Professional demos.     ║
 ╚═══════════════════════════════════════╝
 `;
@@ -16,7 +19,7 @@ const banner = `
 program
   .name('repovideo')
   .description('AI-powered demo video generator')
-  .version('2.0.0');
+  .version(version);
 
 // v1: Terminal-based GitHub repo demos (uses VHS)
 program
