@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /billing/
+
+Sitemap: https://look.modelcontextprotocol.name/sitemap.xml

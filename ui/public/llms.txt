@@ -1,0 +1,26 @@
+# LooK
+
+> LooK is a Node.js CLI and web editor that turns a website URL into a product demo video. It records the site in Playwright with cursor animation and smart zoom, has a vision model write the script, adds AI voiceover, and exports the video with FFmpeg.
+
+This is the hosted LooK Studio, the browser editor served by `look serve`. The CLI (commands `look` and `repovideo`) is installed from a clone of the GitHub repository; the `look-demo` package on npm is a different project. It needs Node.js 22.20+ (or 24.5+), FFmpeg, Playwright's Chromium, and an OpenAI API key.
+
+Quick start:
+
+    git clone https://github.com/nirholas/LooK.git && cd LooK
+    npm install && npx playwright install chromium
+    export OPENAI_API_KEY=sk-...
+    node bin/repovideo.js quick https://your-app.com
+
+## Documentation
+
+- [Documentation site](https://look-docs.modelcontextprotocol.name/): install, CLI reference, web editor, live recording, mobile recording, API
+- [CLI reference](https://github.com/nirholas/LooK/blob/main/docs/CLI_REFERENCE.md): every command and flag
+- [FAQ](https://github.com/nirholas/LooK/blob/main/docs/FAQ.md): cost, API keys, browsers, templates
+
+## Source
+
+- [GitHub repository](https://github.com/nirholas/LooK): source, install instructions, issues and changelog
+
+## License
+
+All rights reserved. See the LICENSE file in the repository.
