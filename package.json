@@ -60,7 +60,7 @@
     "jsonwebtoken": "^9.0.2",
     "marked": "^12.0.0",
     "openai": "^7.72.0",
-    "ora": "^8.0.1",
+    "ora": "^10.0.0",
     "playwright": "^1.66.0",
     "sharp": "^0.35.6",
     "simple-git": "^4.3.0",
